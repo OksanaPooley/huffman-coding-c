@@ -1,7 +1,7 @@
 # Research Paper
-* Name:
-* Semester:
-* Topic:
+* Name: Oksana Pooley
+* Semester: Spring 2026
+* Topic: Huffman Coding
 
 
 
