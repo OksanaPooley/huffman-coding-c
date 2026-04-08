@@ -7,8 +7,8 @@ all: huffman  #runs target huffman if nothing is passed into make
 huffman: # compiles to >>>huffman.out<<<!
 	$(CC) $(CFLAGS) -o huffman.out $(CFILES)  
 	
-test:
-	$(CC) $(CFLAGS) -o testHuffmant tests/testHuffman.c src/huffman.c -Isrc
+tests:
+	$(CC) $(CFLAGS) -o testHuffman tests/testHuffman.c src/huffman.c -Isrc
 	./testHuffman
 
 
