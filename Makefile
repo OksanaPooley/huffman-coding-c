@@ -1,3 +1,5 @@
+#.PHONY: all huffman tests clean
+
 CC = gcc   # This variable is which compiler to use, we will use the variable later by $(CC)
 CFLAGS = -Wall  # this variable is command line arguments
 CFILES =  src/huffman.c src/main.c # this variable is the list of files to compile - UPDATE THIS LINE with your files

@@ -4,6 +4,7 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include "huffman.h"
 
 /**
@@ -108,6 +109,119 @@ void test_isLeaf_false() {
     freeTree(parent);
 }
 
+/* Tests for calcualting frequencies. */
+
+/**
+ * Tests that a single character string has a frequency of 1.
+ */
+void test_calculateFrequencies_singleChar() {
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies("a", heap);
+    if (heap->size == 1 && heap->array[0]->freq == 1 && heap->array[0]->charValue == 'a') {
+        printf("PASS: test_calculateFrequencies_singleChar\n");
+        passed++;
+    } else {
+        printf("FAIL: test_calculateFrequencies_singleChar\n");
+        failed++;
+    }
+    free(heap->array);
+    free(heap);
+}
+
+/**
+ * Tests that repeated characters are counted correctly.
+ */
+void test_calculateFrequencies_repeatedChar() {
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies("aaa", heap);
+    if (heap->size == 1 && heap->array[0]->freq == 3 && heap->array[0]->charValue == 'a') {
+        printf("PASS: test_calculateFrequencies_repeatedChar\n");
+        passed++;
+    } else {
+        printf("FAIL: test_calculateFrequencies_repeatedChar\n");
+        failed++;
+    }
+    free(heap->array);
+    free(heap);
+}
+
+/**
+ * Tests that multiple different characters are counted correctly.
+ */
+void test_calculateFrequencies_multipleChar() {
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies("aaabbc", heap);
+    if (heap->size == 3 && heap->array[0]->freq == 1 && heap->array[0]->charValue == 'c') {
+        printf("PASS: test_calculateFrequencies_multipleChar\n");
+        passed++;
+    } else {
+        printf("FAIL: test_calculateFrequencies_multipleChar\n");
+        failed++;
+    }
+    free(heap->array);
+    free(heap);
+}
+
+/*Mini Heap Tests*/
+
+/**
+ * Tests that a min heap is created correctly with the given capacity.
+ */
+void test_createMinHeap() {
+    MinHeap *heap = createMinHeap(10);
+    if (heap != NULL && heap->size == 0 && heap->capacity == 10) {
+        printf("PASS: test_createMinHeap\n");
+        passed++;
+    } else {
+        printf("FAIL: test_createMinHeap\n");
+        failed++;
+    }
+    free(heap->array);
+    free(heap);
+}
+
+/**
+ * Test that multiple nodes are inserted correctly, and that
+ * the node with the lowest frequency is always at the root
+ * of the heap.
+ */
+void test_insertNodeMinHeap() {
+    MinHeap *heap = createMinHeap(10);
+    insertNodeMinHeap(heap, createNode('a', 5));
+    insertNodeMinHeap(heap, createNode('b', 2));
+    insertNodeMinHeap(heap, createNode('c', 8));
+    if (heap->size == 3 && heap->array[0]->freq == 2) {
+        printf("PASS: test_insertNodeMinHeap\n");
+        passed++;
+    } else {
+        printf("FAIL: test_insertNodeMinHeap\n");
+        failed++;
+    }
+    free(heap->array);
+    free(heap);
+}
+
+/**
+ * Tests that extractMinNode returns the node with 
+ * the lowest frequency from the heap.
+ */
+void text_extractMinNode() {
+    MinHeap *heap = createMinHeap(10);
+    insertNodeMinHeap(heap, createNode('a', 5));
+    insertNodeMinHeap(heap, createNode('b', 2));
+    insertNodeMinHeap(heap, createNode('c', 8));
+    Node *min = extractMinNode(heap);
+    if (min->freq == 2 && min->charValue == 'b') {
+        printf("PASS: test_extractMinNode\n");
+        passed++;
+    } else {
+        printf("FAIL: test_extractMinNode\n");
+        failed++;
+    }
+    freeTree(min);
+    free(heap->array);
+    free(heap);
+}
 
 /**
  * Main. Runs all tests and prints 
@@ -123,6 +237,10 @@ int main() {
     test_isLeaf_true();
     test_isLeaf_false();
 
+    test_calculateFrequencies_singleChar();
+    test_calculateFrequencies_repeatedChar();
+    test_calculateFrequencies_multipleChar();
+    
     printf("RESULTS\n");
     printf("Passed: %d.\n", passed);
     printf("Failed: %d.\n", failed);

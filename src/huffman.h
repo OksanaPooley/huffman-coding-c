@@ -23,7 +23,7 @@ void freeTree(Node *node);
 
 // Heap functions:
 MinHeap *createMinHeap(int capacity);
-void insertMinHeap(MinHeap *heap);
+void insertNodeMinHeap(MinHeap *heap, Node *node);
 Node *extractMinNode(MinHeap *heap);
 void buildMinHeap(MinHeap *heap);
 
@@ -31,6 +31,7 @@ void buildMinHeap(MinHeap *heap);
 Node *buildHuffmanTree(char data[], int freq[], int size);
 void generateCodes(Node *root, int arr[], int top[]);
 void HuffmanCodes(char data[], int freq[], int size);
+void calculateFrequencies(char *text, MinHeap *heap);
 
 
 #endif // HUFFMAN_H
