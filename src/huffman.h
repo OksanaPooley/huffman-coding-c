@@ -28,10 +28,9 @@ Node *extractMinNode(MinHeap *heap);
 void buildMinHeap(MinHeap *heap);
 
 // Huffman functions:
-Node *buildHuffmanTree(MinHeap *heap);
-void generateCodes(Node *root, int arr[], int top[]);
-void HuffmanCodes(char data[], int freq[], int size);
 void calculateFrequencies(char *text, MinHeap *heap);
-
+Node *buildHuffmanTree(MinHeap *heap);
+void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top);
+void HuffmanCodes(char data[], int freq[], int size);
 
 #endif // HUFFMAN_H

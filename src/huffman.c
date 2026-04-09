@@ -205,3 +205,30 @@ Node *buildHuffmanTree(MinHeap *heap) {
     }
     return extractMinNode(heap); //return the root of the Huffman Tree
 }
+
+/**
+ * Recursively traverses the Huffman Tree and generates 
+ * binary codes for each character.
+ * Assigns 0 for left branch step and 1 for right branch step.
+ * When a leaf is reached, the code is stored in the codes array.
+ * @param root The current node in the tree.
+ * @param codes A 2D array to store the binary code for each char.
+ * @param arr Array to store the current path of 0s and 1s.
+ * @param top Current depth/index in the arr array.
+ */
+void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top) {
+    if (root->left != NULL) { // assign 0 for left branch and recurse
+        arr[top] = 0;
+        generateCodes(root->left, codes, arr, top + 1);
+    }
+    if (root->right != NULL) { // assign 1 for right branch and recurse
+        arr[top] = 1;
+        generateCodes(root->right, codes, arr, top + 1);
+    }
+    if (isLeaf(root)) {
+        for (int i = 0; i < top; i++) {
+            codes[(unsigned char)root->charValue][i] = arr[i] + '0';
+        }
+        codes[(unsigned char)root->charValue][top] = '\0'; 
+    }
+}
