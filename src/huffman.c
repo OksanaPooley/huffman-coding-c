@@ -9,8 +9,10 @@
 /**
  * Create a new node with the given character value and frequency.
  * Left and Right children are initialized to NULL.
- * @param char Character value of the node.
+ * @param charValue Character value of the node.
  * @param freq Frequency integer value.
+ * @return node The newly created node, or NULL
+ *          if allocation fails.
  */
 Node *createNode(char charValue, int freq) {
     Node *node = (Node*)malloc(sizeof(Node));
@@ -29,6 +31,8 @@ Node *createNode(char charValue, int freq) {
  * Evaluates whether a node is a leaf.
  * Returns 1 if the node is a leaf(no children),
  * or 0 otherwise.
+ * @param node The node to be evaluated.
+ * @return 1 if node is a leaf, 0 otherwise.
  */
 int isLeaf(Node* node) {
     return (node->left == NULL && node->right == NULL);
@@ -37,6 +41,7 @@ int isLeaf(Node* node) {
 /**
  * Recursively frees all nodes in the tree.
  * First the children are freed, then the parent node.
+ * @param node The root of the tree to be freed.
  */
 void freeTree(Node *node) {
     if (node == NULL) {
@@ -51,6 +56,8 @@ void freeTree(Node *node) {
 
 /**
  * Creates a new min heap with given capacity.
+ * @param capacity Maximum number of nodes that the heap can hold.
+ * @return heap The newly created heap, or NULL if allocation fails.
  */
 MinHeap *createMinHeap(int capacity) {
     MinHeap *heap = (MinHeap*)malloc(sizeof(MinHeap));
@@ -71,6 +78,8 @@ MinHeap *createMinHeap(int capacity) {
 
 /**
  * Swap two nodes in the heap.
+ * @param a Pointer to the first node.
+ * @param b Pointer to the second node.
  */
 void swapNodes(Node **a, Node **b) {
     Node *temp = *a;
@@ -82,6 +91,8 @@ void swapNodes(Node **a, Node **b) {
  * Restores the min heap property by pushing a node 
  * down from the given index until it is in the
  * correct position.
+ * @param heap The min heap.
+ * @param index Index of the node to heapify down from.
  */
 void heapifyDown(MinHeap *heap, int index) {
     int smallest = index;
@@ -103,6 +114,8 @@ void heapifyDown(MinHeap *heap, int index) {
 /**
  * Restores the min heap property by bubbling up a node
  * from the given index until it is in its correct position.
+ * @param heap The min heap.
+ * @param index Index of the node to heapify up from.
  */
 void heapifyUp(MinHeap *heap, int index) {
     int parent = (index -1) / 2;
@@ -114,6 +127,8 @@ void heapifyUp(MinHeap *heap, int index) {
 
 /**
  * Inserts a node into the min heap and restores heap property.
+ * @param heap The min heap
+ * @param node The node to insert.
  */
 void insertNodeMinHeap(MinHeap *heap, Node* node) {
     heap->array[heap->size] = node;
@@ -124,6 +139,8 @@ void insertNodeMinHeap(MinHeap *heap, Node* node) {
 /**
  * Extracts and returns the node with the minimum frequency from
  * the heap and restores heap property.
+ * @param heap The min heap.
+ * @return min The node with the minimum frequency.
  */
 Node *extractMinNode(MinHeap *heap) {
     Node *min = heap->array[0];
@@ -135,6 +152,7 @@ Node *extractMinNode(MinHeap *heap) {
 
 /**
  * Builds a min heap from an unordered array of nodes.
+ * @param heap The min heap to build.
  */
 void buildMinHeap(MinHeap *heap) {
     int n = heap->size - 1;
@@ -149,6 +167,9 @@ void buildMinHeap(MinHeap *heap) {
  * Counts the frequency of each character in a given string, 
  * builds a leaf node for each unique character, and inserts it 
  * directly into the min heap priority queue.
+ * Maps to the Q = C step of the Huffman Coding Algorithm.
+ * @param text Input string to calculate char frequencies from.
+ * @param heap The min heap to insert the nodes into.
  */
 void calculateFrequencies(char *text, MinHeap *heap) {
     int count[256] = {0}; // initialize all 256 elements to 0
@@ -161,5 +182,26 @@ void calculateFrequencies(char *text, MinHeap *heap) {
             insertNodeMinHeap(heap, createNode((char)i, count[i]));
         }
     }
+}
 
+/**
+ * Builds the Huffman tree from the min heap priority queue.
+ * Implements the CLRS Huffman Algorithm:
+ * while there is more than one node in the queue,
+ * extract the two minimum nodes, merge them into a new,
+ * internal node, and insert back into the queue.
+ * The last remaining node is the root of the Huffman tree.
+ * @param heap The heap that contains the nodes to be used for the tree.
+ * @return The root of the completed Huffman tree.
+ */
+Node *buildHuffmanTree(MinHeap *heap) {
+    while (heap->size > 1) {
+        Node *x = extractMinNode(heap); // x <- Extract-Min(Q)
+        Node *y = extractMinNode(heap); // y <- Extract-Min(Q)
+        Node *z = createNode('\0', x->freq + y->freq); // new internal node z, freq of x + freq of y
+        z->left = x; // assign x as left node
+        z->right = y; // assign y as right node
+        insertNodeMinHeap(heap, z); // insert z into Queue
+    }
+    return extractMinNode(heap); //return the root of the Huffman Tree
 }

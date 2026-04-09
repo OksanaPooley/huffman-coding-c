@@ -1,4 +1,4 @@
-#.PHONY: all huffman tests clean
+.PHONY: all huffman tests clean
 
 CC = gcc   # This variable is which compiler to use, we will use the variable later by $(CC)
 CFLAGS = -Wall  # this variable is command line arguments

@@ -205,7 +205,7 @@ void test_insertNodeMinHeap() {
  * Tests that extractMinNode returns the node with 
  * the lowest frequency from the heap.
  */
-void text_extractMinNode() {
+void test_extractMinNode() {
     MinHeap *heap = createMinHeap(10);
     insertNodeMinHeap(heap, createNode('a', 5));
     insertNodeMinHeap(heap, createNode('b', 2));
@@ -219,6 +219,65 @@ void text_extractMinNode() {
         failed++;
     }
     freeTree(min);
+    free(heap->array);
+    free(heap);
+}
+/*Build Huffman Tree Tests*/
+
+/**
+ * Tests that the root of the Huffman Tree is not NULL.
+ */
+void test_buildHuffmanTree_rootNotNull() {
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies("aaabbc", heap);
+    Node *root = buildHuffmanTree(heap);
+    if (root != NULL) {
+        printf("PASS: test_buildHuffmanTree_rootNotNull\n");
+        passed++;
+    } else {
+        printf("FAIL: test_buildHuffmanTree_rootNotNull\n");
+        failed++;
+    }
+    freeTree(root);
+    free(heap->array);
+    free(heap);
+}
+
+/**
+ * Tests that the root frequency equals the sum of all
+ * character frequencies.
+ */
+void test_buildHuffmanTree_rootFreq() {
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies("aaabbc", heap);
+    Node *root = buildHuffmanTree(heap);
+    if (root->freq == 6) {
+        printf("PASS: test_buildHuffmanTree_rootFreq\n");
+        passed++;
+    } else {
+        printf("FAIL: test_buildHuffmanTree_rootFreq\n");
+        failed++;
+    }
+    freeTree(root);
+    free(heap->array);
+    free(heap);
+}
+
+/**
+ * Tests that a single character input returns a leaf as root.
+ */
+void test_buildHuffmanTree_singleChar() {
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies("aaa", heap);
+    Node *root = buildHuffmanTree(heap);
+    if (isLeaf(root) && root->charValue == 'a' && root->freq == 3) {
+        printf("PASS: test_buildHuffmanTree_singleChar\n");
+        passed++;
+    } else {
+        printf("FAIL: test_buildHuffmanTree_singleChar\n");
+        failed++;
+    }
+    freeTree(root);
     free(heap->array);
     free(heap);
 }
@@ -240,7 +299,15 @@ int main() {
     test_calculateFrequencies_singleChar();
     test_calculateFrequencies_repeatedChar();
     test_calculateFrequencies_multipleChar();
-    
+
+    test_createMinHeap();
+    test_createMinHeap();
+    test_extractMinNode();
+
+    test_buildHuffmanTree_rootNotNull();
+    test_buildHuffmanTree_rootFreq();
+    test_buildHuffmanTree_singleChar();
+
     printf("RESULTS\n");
     printf("Passed: %d.\n", passed);
     printf("Failed: %d.\n", failed);
