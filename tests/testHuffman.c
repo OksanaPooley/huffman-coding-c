@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "huffman.h"
 
 /**
@@ -282,6 +283,184 @@ void test_buildHuffmanTree_singleChar() {
     free(heap);
 }
 
+/* Generate Codes tests*/
+
+/**
+ * Tests that a single character input gets code "0".
+ */
+void test_generateCodes_singleChar() {
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies("aaa", heap);
+    Node *root = buildHuffmanTree(heap);
+    char codes[256][MAX_TREE_HEIGHT];
+    int arr[MAX_TREE_HEIGHT];
+    generateCodes(root, codes, arr, 0);
+    if (codes['a'][0] == '0' && codes['a'][1] == '\0') {
+        printf("PASS: test_generateCodes_singleChar\n");
+        passed++;
+    } else {
+        printf("FAIL: test_generateCodes_singleChar\n");
+        failed++;
+    }
+    freeTree(root);
+    free(heap->array);
+    free(heap);
+}
+
+/**
+ * Tests that the most frequent character gets the shortest code.
+ */
+void test_generateCodes_shortestCode() {
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies("aaabbc", heap);
+    Node *root = buildHuffmanTree(heap);
+    char codes[256][MAX_TREE_HEIGHT];
+    int arr[MAX_TREE_HEIGHT];
+    generateCodes(root, codes, arr, 0);
+    if (strlen(codes['a']) < strlen(codes['b']) && strlen(codes['a']) < strlen(codes['c'])) {
+        printf("PASS: test_generateCodes_shortestCode\n");
+        passed++;
+    } else {
+        printf("FAIL: test_generateCodes_shortestCode\n");
+        failed++;
+    }
+    freeTree(root);
+    free(heap->array);
+    free(heap);
+}
+
+/**
+ * Tests that the ordering of character frequency
+ * works with the codes generated. This means that
+ * a more frequent character will have a shorter or equal
+ * length code compared to a less frequent character.
+ * The test uses <= because even if two characters have
+ * different frequencies, they may still have the same
+ * code length.
+ */
+void test_codeLength_byFrequency() {
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies("aaabbc", heap); // a=3, b=2, c=1
+    Node *root = buildHuffmanTree(heap);
+    char codes[256][MAX_TREE_HEIGHT];
+    int arr[MAX_TREE_HEIGHT];
+    generateCodes(root, codes, arr, 0);
+
+    int lengthA = strlen(codes['a']);
+    int lengthB = strlen(codes['b']);
+    int lengthC = strlen(codes['c']);
+
+    int pass;
+    if (lengthA <= lengthB && lengthB <= lengthC) {
+        pass = 1;
+    } else {
+        pass = 0;
+    }
+
+    if (pass == 1) {
+        printf("PASS: test_codeLength_byFrequency\n");
+        passed++;
+    } else {
+        printf("FAIL: test_codeLength_byFrequency\n");
+        failed++;
+    }
+
+    freeTree(root);
+    free(heap->array);
+    free(heap);
+}
+/**
+ * Tests that the codes generated are prefix free, 
+ * meaning that no code is a prefix of a larger code 
+ * of another character.
+ */
+void test_prefixFree() {
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies("aaabbc", heap);
+    Node *root = buildHuffmanTree(heap);
+    char codes[256][MAX_TREE_HEIGHT];
+    int arr[MAX_TREE_HEIGHT];
+    generateCodes(root, codes, arr, 0);
+
+    // Check every pair of codes
+    char *chars = "abc";
+    int pass = 1;
+    for (int i = 0; chars[i]; i++) {
+        for (int j = 0; chars[j]; j++) {
+            if (i == j) continue;
+            int li = strlen(codes[(unsigned char)chars[i]]);
+            int lj = strlen(codes[(unsigned char)chars[j]]);
+            
+            int shorter;
+            if (li < lj) {
+                shorter = li;
+            } else {
+                shorter = lj;
+            }
+
+            if (strncmp(codes[(unsigned char)chars[i]],
+                        codes[(unsigned char)chars[j]],
+                        shorter) == 0) {
+                pass = 0;
+            }
+        }
+    }
+    if (pass == 1) {
+        printf("PASS: test_prefixFree\n");
+        passed++;
+    } else {
+        printf("FAIL: test_prefixFree\n");
+        failed++;
+    }
+
+    freeTree(root);
+    free(heap->array);
+    free(heap);
+}
+ 
+/**
+ * Tests that the encoded text can be decoded to its 
+ * original form.
+ */
+void test_roundTrip() {
+    char *text = "aaabbc";
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies(text, heap);
+    Node *root = buildHuffmanTree(heap);
+    char codes[256][MAX_TREE_HEIGHT];
+    int arr[MAX_TREE_HEIGHT];
+    generateCodes(root, codes, arr, 0);
+
+    // Encode the text into a bit string
+    char encoded[1024] = "";
+    for (int i = 0; text[i]; i++) {
+        strcat(encoded, codes[(unsigned char)text[i]]);
+    }
+
+    // Decode the bit string back into text
+    char *decoded = decode(root, encoded);
+
+    // Compare decoded result to original
+    int pass;
+    if (strcmp(decoded, text) == 0) {
+        pass = 1;
+    } else {
+        pass = 0;
+    }
+
+    if (pass == 1) {
+        printf("PASS: test_roundTrip\n");
+        passed++;
+    } else {
+        printf("FAIL: test_roundTrip\n");
+        failed++;
+    }
+
+    free(decoded);
+    freeTree(root);
+    free(heap->array);
+    free(heap);
+}
 /**
  * Main. Runs all tests and prints 
  * a summary of the outcome.
@@ -301,12 +480,18 @@ int main() {
     test_calculateFrequencies_multipleChar();
 
     test_createMinHeap();
-    test_createMinHeap();
+    test_insertNodeMinHeap();
     test_extractMinNode();
 
     test_buildHuffmanTree_rootNotNull();
     test_buildHuffmanTree_rootFreq();
     test_buildHuffmanTree_singleChar();
+
+    test_generateCodes_singleChar();
+    test_generateCodes_shortestCode();
+    test_codeLength_byFrequency();
+    test_prefixFree();
+    test_roundTrip();
 
     printf("RESULTS\n");
     printf("Passed: %d.\n", passed);

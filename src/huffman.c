@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "huffman.h"
 
 /**
@@ -217,6 +218,11 @@ Node *buildHuffmanTree(MinHeap *heap) {
  * @param top Current depth/index in the arr array.
  */
 void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top) {
+    if (isLeaf(root) && top == 0) { // handling single character 
+        codes[(unsigned char)root->charValue][0] = '0';
+        codes[(unsigned char)root->charValue][1] = '\0';
+        return;
+    }
     if (root->left != NULL) { // assign 0 for left branch and recurse
         arr[top] = 0;
         generateCodes(root->left, codes, arr, top + 1);
@@ -231,4 +237,32 @@ void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top
         }
         codes[(unsigned char)root->charValue][top] = '\0'; 
     }
+}
+
+/**
+ * Decodes an encoded test to its original form.
+ * @param root Node that is a root of the heap to be decoded.
+ * @param encoded The encoded characters that are to be decoded.
+ */
+char *decode(Node *root, char *encoded) {
+    char *result = malloc(strlen(encoded) + 1); // +1 for in case of '\0'
+    int resultIndex= 0;
+    Node *curr = root; // starting point for traversing down
+
+    for (int i = 0; encoded[i] != '\0'; i++) {
+        if (encoded[i] == '0') {
+            curr = curr->left;
+        } else {
+            curr = curr->right;
+        }
+
+        if (curr->left == NULL && curr->right == NULL) { // leaf node reached
+            result[resultIndex] = curr->charValue; // write code to index
+            resultIndex++;
+            curr = root;
+        }
+    }
+
+    result[resultIndex] = '\0';
+    return result;
 }
