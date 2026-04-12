@@ -34,7 +34,7 @@ void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top
 void HuffmanCodes(char data[], int freq[], int size);
 
 // Encode and decode functions:
-char *decode(Node *root, char *encoded);
 char *encodeString(char *text);
+char *decodeString(Node *root, char *encoded);
 
 #endif // HUFFMAN_H

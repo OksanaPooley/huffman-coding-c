@@ -5,6 +5,7 @@
 
  #include <string.h>
  #include <stdio.h>
+ #include <stdlib.h>
  #include "huffman.h"
  #include "fileprocessor.h"
 
@@ -115,9 +116,12 @@ void decodeFile(char *inputFile, char *outputFile) {
     }
     char line[MAX_TREE_HEIGHT + 3]; //character, colon, newline
     while (fgets(line, sizeof(line), input) != NULL) {
-        if (memcmp(line, "....", 4) == 0) {
+        if (strlen(line) >= 4 && memcmp(line, "....", 4) == 0) {
             break;
         }
+        if (strlen(line) < 3) {  // skip lines too short to be valid entries
+            continue;
+    }
     char character = line[0];
     char *code = line + 2; // skip character and ':'
     int codeLength = strlen(code);

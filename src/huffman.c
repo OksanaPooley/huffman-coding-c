@@ -285,11 +285,11 @@ char *encodeString(char *text) {
     return encoded;
 }
 /**
- * Decodes an encoded test to its original form.
+ * Decodes an encoded text to its original form.
  * @param root Node that is a root of the heap to be decoded.
  * @param encoded The encoded characters that are to be decoded.
  */
-char *decode(Node *root, char *encoded) {
+char *decodeString(Node *root, char *encoded) {
     char *result = malloc(strlen(encoded) + 1); // +1 for in case of '\0'
     int resultIndex = 0;
     Node *curr = root; // starting point for traversing down

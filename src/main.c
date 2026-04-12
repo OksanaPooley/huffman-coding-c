@@ -4,6 +4,9 @@
  * ./huffman.out encode input.txt output.txt
  * ./huffman.out decode input.txt output.txt
  * ./huffman.out encodestring "aaabbc"
+ * STRETCH GOAL ./huffman.out decodestring "0010011". This requires keeping record of the 
+ * code table to decode the bit string into original text. Need to come up with ways to transport
+ * it with string.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,33 +24,42 @@
 int main(int argc, char *argv[]) {
 
     /* Check that the correct number of arguments were passed.
-     * We expect 4 arguments:
+     * We expect 4 arguments in case of working with files:
      * 1. the program name (./huffman.out)
      * 2. the mode (encode or decode)
      * 3. the input file name
      * 4. the output file name
+     * We expect 3 argumets when working with strings.
+     * 1. the program name (./huffman.out)
+     * 2. the mode (encodestring)
+     * 3. the input string ("cats")
      */
-    if (argc != 4) {
+    if (argc < 2) {
         printf("Usage: ./huffman.out encode input.txt output.txt\n");
         printf("       ./huffman.out decode input.txt output.txt\n");
+        printf("        ./huffman.out encodestring \"aaabbc\"");
         return 1;
     }
 
     /* Store the arguments in named variables for clarity */
     char *mode      = argv[1];
-    char *inputFile  = argv[2];
-    char *outputFile = argv[3];
 
     /* Call the appropriate function based on the mode */
-    if (strcmp(mode, "encode") == 0) {
-        printf("Encoding %s to %s\n", inputFile, outputFile);
-        encodeFile(inputFile, outputFile);
-    } else if (strcmp(mode, "decode") == 0) {
-        printf("Decoding %s to %s\n", inputFile, outputFile);
-        decodeFile(inputFile, outputFile);
+    if (strcmp(mode, "encode") == 0 && argc == 4) {
+        printf("Encoding %s to %s\n", argv[2], argv[3]);
+        encodeFile(argv[2], argv[3]);
+    } else if (strcmp(mode, "decode") == 0 && argc == 4) {
+        printf("Decoding %s to %s\n", argv[2], argv[3]);
+        decodeFile(argv[2], argv[3]);
+    } else if (strcmp(mode, "encodestring") == 0 && argc == 3) {
+        char *encoded = encodeString(argv[2]);
+        printf("Encoded: %s\n", encoded);
+        free(encoded);
     } else {
-        printf("Error: unknown mode '%s'\n", mode);
-        printf("Mode must be either 'encode' or 'decode'\n");
+        printf("Error: unknown command or wrong number of arguments.\n");
+        printf("Usage: ./huffman.out encode input.txt output.txt\n");
+        printf("       ./huffman.out decode input.txt output.txt\n");
+        printf("       ./huffman.out encodestring \"aaabbc\"\n");
         return 1;
     }
 

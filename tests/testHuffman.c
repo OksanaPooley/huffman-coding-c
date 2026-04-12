@@ -438,7 +438,7 @@ void test_roundTrip() {
     }
 
     // Decode the bit string back into text
-    char *decoded = decode(root, encoded);
+    char *decoded = decodeString(root, encoded);
 
     // Compare decoded result to original
     int pass;
