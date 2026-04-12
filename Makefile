@@ -15,9 +15,16 @@ huffman: # compiles to >>>huffman.out<<<!
 	$(CC) $(CFLAGS) -o huffman.out $(CFILES)  
 	
 tests:
-	$(CC) $(CFLAGS) -o testHuffman tests/testHuffman.c src/huffman.c tests/testFileprocessor.c tests/fileprocessor.c -Isrc
+	$(CC) $(CFLAGS) -o testHuffman tests/testHuffman.c src/huffman.c -Isrc
 	./testHuffman
 
+testfileprocessor:
+	$(CC) $(CFLAGS) -o testFileprocessor tests/testFileprocessor.c src/huffman.c src/fileprocessor.c -Isrc
+	./testFileprocessor
 
+performance:
+	$(CC) $(CFLAGS) -o performance src/performance.c src/huffman.c src/fileprocessor.c -Isrc
+	./performance
+	
 clean: #this is a clean target, it removes all the .out files, called via > make clean
 	rm  *.out

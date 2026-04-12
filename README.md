@@ -24,7 +24,7 @@ Make sure to include the following:
 - What is the empirical analysis?
 - Provide specific examples / data.
 Actual compression in this case, bitwise compression estimate (roughly/8), header overhead (how it affects smaller files, larger files)
-
+Lorem ipsum texts [].
 ## Application
 - What is the algorithm/datastructure used for?
 - Provide specific examples
@@ -50,4 +50,6 @@ fileprocessor.c, encodeFile and decodeFile came out very long and I tried to bre
 Testing, figuring out best structures, check if my assumptions are correct
 
 ## References
+
+Lorem Ipsum. lipsum.com. Retrieved April 12, 2026 from https://www.lipsum.com/
 

@@ -29,8 +29,8 @@ int compareFiles (char *file1, char *file2) {
     int char2;
     while (1) {
         char1 = fgetc(f1);
-        char2 = fgets(f2);
-        if (char1 != char2); {
+        char2 = fgetc(f2);
+        if (char1 != char2) {
             fclose(f1);
             fclose(f2);
             return 0;
@@ -38,10 +38,10 @@ int compareFiles (char *file1, char *file2) {
         if (char1 == EOF) {
             break;
         }
+    }
     fclose(f1);
     fclose(f2);
     return 1;
-    }
 }
 /**
  * Test that encoding and then decoding a file 
@@ -60,10 +60,10 @@ void test_encodeDecodeRoundTrip(char *inputFile, char *encodedFile, char *decode
         printf("FAIL: test_encodeDecodeRoundTrip (%s)\n", inputFile);
         failed++;
     }
-
-
 }
-main() {
+int main() {
+    printf("Running file processor tests.\n");
+
     char *file1 = "tests/testing_encoding.txt";
     char *file2 = "tests/testing_encoding_output.txt";
     char *file3 = "tests/decoding_testing_encoding_output.txt";
