@@ -6,10 +6,10 @@
  * ./huffman.out encodestring "aaabbc"
  */
 #include <stdio.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "huffman.h"
+#include "fileprocessor.h"
 
 /**
  * Main function. Reads command line arguments and
@@ -41,10 +41,10 @@ int main(int argc, char *argv[]) {
     /* Call the appropriate function based on the mode */
     if (strcmp(mode, "encode") == 0) {
         printf("Encoding %s to %s\n", inputFile, outputFile);
-        encode(inputFile, outputFile);
+        encodeFile(inputFile, outputFile);
     } else if (strcmp(mode, "decode") == 0) {
         printf("Decoding %s to %s\n", inputFile, outputFile);
-        decode(inputFile, outputFile);
+        decodeFile(inputFile, outputFile);
     } else {
         printf("Error: unknown mode '%s'\n", mode);
         printf("Mode must be either 'encode' or 'decode'\n");
