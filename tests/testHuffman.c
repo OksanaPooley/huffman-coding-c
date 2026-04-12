@@ -461,6 +461,43 @@ void test_roundTrip() {
     free(heap->array);
     free(heap);
 }
+
+/**
+ * Tests encodeString with a single repeated character ("aaaa").
+ * Verifies the edge case where only one unique character exists,
+ * which should produce a code of '0' for each occurrence.
+ */
+void test_encodeString_singleRepeatedChar() {
+    char *encoded = encodeString("aaaa");
+    if (encoded != NULL && strcmp(encoded, "0000") == 0) {
+        printf("PASS: test_encodeString_singleRepeatedChar\n");
+        passed++;
+    } else {
+        printf("FAIL: test_encodeString_singleRepeatedChar\n");
+        failed++;
+    }
+    free(encoded);
+}
+
+/**
+ * Tests encodeString with a known frequency distribution ("aab").
+ * 'a' appears twice and 'b' once, so 'a' should receive the shorter code.
+ * Verifies the encoded length is 3 bits (2 bits for 'a','a' + 1 bit for 'b').
+ * Length is checked rather than exact bits since symbol received
+ * may vary '0' vs '1'.
+ */
+void test_encodeString_knownFrequencies() {
+    char *encoded = encodeString("aab");
+    if (encoded != NULL && strlen(encoded) == 3) {
+        printf("PASS: test_encodeString_knownFrequencies\n");
+        passed++;
+    } else {
+        printf("FAIL: test_encodeString_knownFrequencies\n");
+        failed++;
+    }
+    free(encoded);
+}
+
 /**
  * Main. Runs all tests and prints 
  * a summary of the outcome.
@@ -492,6 +529,9 @@ int main() {
     test_codeLength_byFrequency();
     test_prefixFree();
     test_roundTrip();
+
+    test_encodeString_singleRepeatedChar();
+    test_encodeString_knownFrequencies();
 
     printf("RESULTS\n");
     printf("Passed: %d.\n", passed);

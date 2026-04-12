@@ -33,7 +33,8 @@ Node *buildHuffmanTree(MinHeap *heap);
 void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top);
 void HuffmanCodes(char data[], int freq[], int size);
 
-// Decode functions:
+// Encode and decode functions:
 char *decode(Node *root, char *encoded);
+char *encodeString(char *text);
 
 #endif // HUFFMAN_H

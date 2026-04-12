@@ -27,16 +27,16 @@ void encodeFile(char *inputFile, char*outputFile) {
     int count[256] = {0}; //array of 256 int int to 0, each slot==one possible ASCII char
     int c;
     while ((c = fgetc(input)) != EOF) {
-        count[(unsigned char)c]++; // increments the count of each char
+        count[(unsigned char)c]++; // increments for each char separately
     }
-    // Count how many unique characters there are to know the heap capacity
+    // Count unique characters to know heap capacity
     int unique = 0;
     for (int i = 0; i < 256; i++) {
         if (count[i] > 0) {
             unique++;
         }
     }
-    //Build the min heap from the frequency info
+    //Build min heap from frequency info
     MinHeap *heap = createMinHeap(unique);
     if (heap == NULL) {
         fclose(input);
@@ -72,6 +72,24 @@ void encodeFile(char *inputFile, char*outputFile) {
     }
 
     //Write code table to top of output file, one entry per line,
-    //char and code 
+    //char and code, separated by ':'.
+    for (int i = 0; i < 256; i++) {
+        if (count[i] > 0) {
+            fprintf(output, "%c:%s\n", (char)i, codes[i]);
+        }
+    }
+    //Encode text and write output to file.
+    rewind(input);
+    while ((c = fgetc(input)) != EOF) {
+        fprintf(output, "%s", codes[(unsigned char)c]);
+    }
+    fclose(input);
+    fclose(output);
+    freeTree(root);
+    free(heap->array);
+    free(heap);
 
+    printf("Encoding completed.\n");
+    printf("Output written to '%s'\n", outputFile);
 }
+

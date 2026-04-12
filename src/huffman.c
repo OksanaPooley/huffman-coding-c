@@ -240,9 +240,50 @@ void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top
 }
 /**
  * Encodes a string using Huffman Coding Algorithm.
- * @param String that is to be encoded.
- * @return The encoded bit string, 
+ * @param text String that is to be encoded.
+ * @return The encoded bit string, or NULL if allocation fails.
  */
+char *encodeString(char *text) {
+    // Build min heap and calculate frequencies:
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies(text, heap);
+
+    // Build the Huffman tree:
+    Node *root = buildHuffmanTree(heap);
+
+    // Generate the code table:
+    char codes[256][MAX_TREE_HEIGHT];
+    int arr[MAX_TREE_HEIGHT];
+    generateCodes(root, codes, arr, 0);
+
+    // Calculate encoded string length:
+    int encodedLength = 0;
+    for (int i = 0; text[i] != '\0'; i++) {
+        encodedLength += strlen(codes[(unsigned char) text[i]]);
+    }
+
+    // Allocate memory for encoded string.
+    char *encoded = (char*)malloc(encodedLength + 1);
+    if (encoded == NULL) {
+        printf("Error: could not allocate memory for encoded string.\n");
+        freeTree(root);
+        free(heap->array);
+        free(heap);
+        return NULL;
+    }
+
+    // Build the encoded string
+    encoded[0] = '\0';
+    for (int i = 0; text[i] != '\0'; i++) {
+        strcat(encoded, codes[(unsigned char)text[i]]);
+    }
+
+    //Free the tree and the heap
+    freeTree(root);
+    free(heap->array);
+
+    return encoded;
+}
 /**
  * Decodes an encoded test to its original form.
  * @param root Node that is a root of the heap to be decoded.
@@ -250,7 +291,7 @@ void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top
  */
 char *decode(Node *root, char *encoded) {
     char *result = malloc(strlen(encoded) + 1); // +1 for in case of '\0'
-    int resultIndex= 0;
+    int resultIndex = 0;
     Node *curr = root; // starting point for traversing down
 
     for (int i = 0; encoded[i] != '\0'; i++) {
