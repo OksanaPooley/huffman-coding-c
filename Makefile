@@ -15,7 +15,7 @@ huffman: # compiles to >>>huffman.out<<<!
 	$(CC) $(CFLAGS) -o huffman.out $(CFILES)  
 	
 tests:
-	$(CC) $(CFLAGS) -o testHuffman tests/testHuffman.c src/huffman.c -Isrc
+	$(CC) $(CFLAGS) -o testHuffman tests/testHuffman.c src/huffman.c tests/testFileprocessor.c tests/fileprocessor.c -Isrc
 	./testHuffman
 
 

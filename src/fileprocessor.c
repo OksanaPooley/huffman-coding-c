@@ -76,10 +76,10 @@ void encodeFile(char *inputFile, char*outputFile) {
     //char and code, separated by ':'.
     for (int i = 0; i < 256; i++) {
         if (count[i] > 0) {
-            fprintf(output, "%c:%s\n", (char)i, codes[i]);
+            fprintf(output, "%d:%s\n", i, codes[i]);
         }
     }
-    fprintf(output, "....\n"); //marker line to signify end of code table
+    fprintf(output, "-1:END\n"); //marker to signify end of code table
     //Encode text and write output to file.
     rewind(input);
     while ((c = fgetc(input)) != EOF) {
@@ -114,22 +114,15 @@ void decodeFile(char *inputFile, char *outputFile) {
     for (int i = 0; i < 256; i++) {
         codes[i][0] = '\0'; // all codes initialize as empty strings
     }
-    char line[MAX_TREE_HEIGHT + 3]; //character, colon, newline
-    while (fgets(line, sizeof(line), input) != NULL) {
-        if (strlen(line) >= 4 && memcmp(line, "....", 4) == 0) {
+    int charVal;
+    char codeStr[MAX_TREE_HEIGHT];
+    while (fscanf(input, "%d:%s\n", &charVal, codeStr) == 2) {
+        if (charVal == -1) { //end marker
             break;
         }
-        if (strlen(line) < 3) {  // skip lines too short to be valid entries
-            continue;
+        strcpy(codes[charVal], codeStr); // saves code in correspoding slot
     }
-    char character = line[0];
-    char *code = line + 2; // skip character and ':'
-    int codeLength = strlen(code);
-    if (code[codeLength - 1] == '\n') {
-        code[codeLength - 1] = '\0'; // remove '\n'
-    }
-    strcpy(codes[(unsigned char)character], code);
-    }
+
     //Rebuild Huffman Tree from the code table.
     Node *root = createNode('\0', 0);
     for (int i = 0; i < 256; i++) {
