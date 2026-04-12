@@ -238,7 +238,11 @@ void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top
         codes[(unsigned char)root->charValue][top] = '\0'; 
     }
 }
-
+/**
+ * Encodes a string using Huffman Coding Algorithm.
+ * @param String that is to be encoded.
+ * @return The encoded bit string, 
+ */
 /**
  * Decodes an encoded test to its original form.
  * @param root Node that is a root of the heap to be decoded.
@@ -266,3 +270,4 @@ char *decode(Node *root, char *encoded) {
     result[resultIndex] = '\0';
     return result;
 }
+
