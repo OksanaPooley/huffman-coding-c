@@ -10,4 +10,5 @@
 void encodeFile(char *inputFile, char *outputFile);
 void decodeFile(char *inputFile, char *outputFile);
 
+
 #endif //FILEPROCESSOR_H
