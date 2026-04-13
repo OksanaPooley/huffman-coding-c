@@ -61,6 +61,30 @@ void test_encodeDecodeRoundTrip(char *inputFile, char *encodedFile, char *decode
         failed++;
     }
 }
+
+/**
+ * Tests that binary encoding and then decoding a file
+ * produces output identical to the original input.
+ * @param inputFile The original file to encode.
+ * @param encodedFile The file to write the binary encoded output to.
+ * @param decodedFile The file to write the decoded output to.
+ */
+void test_encodeDecodeBinaryRoundTrip(char *inputFile, char *encodedFile, char *decodedFile) {
+    printf("Running binary roundtrip test on %s\n", inputFile);
+    encodeFileBinary(inputFile, encodedFile);
+    printf("Encoding done.\n");
+    decodeFileBinary(encodedFile, decodedFile);
+    printf("Decoding done.\n");
+
+    if (compareFiles(inputFile, decodedFile)) {
+        printf("PASS: test_encodeDecodeBinaryRoundTrip (%s)\n", inputFile);
+        passed++;
+    } else {
+        printf("FAIL: test_encodeDecodeBinaryRoundTrip (%s)\n", inputFile);
+        failed++;
+    }
+}
+
 int main() {
     printf("Running file processor tests.\n");
 
@@ -72,6 +96,12 @@ int main() {
     char *file6 = "tests/decoded_text.txt";
     test_encodeDecodeRoundTrip(file1, file2, file3);
     test_encodeDecodeRoundTrip(file4, file5, file6);
+
+    //binary tests
+    char *file10 = "tests/testing_encoding.txt";
+    char *file11 = "tests/temp_binary_encoded.bin";
+    char *file12 = "tests/temp_binary_decoded.txt";
+    test_encodeDecodeBinaryRoundTrip(file10, file11, file12);
 
     printf("RESULTS\n");
     printf("Passed: %d.\n", passed);
