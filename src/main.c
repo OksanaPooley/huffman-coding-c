@@ -4,6 +4,8 @@
  * ./huffman.out encode input.txt output.txt
  * ./huffman.out decode input.txt output.txt
  * ./huffman.out encodestring "aaabbc"
+ * ./huffman.out encodebinary input.txt output.bin
+ * ./huffman.out decodebinary input.txt output.bin
  * STRETCH GOAL ./huffman.out decodestring "0010011". This requires keeping record of the 
  * code table to decode the bit string into original text. Need to come up with ways to transport
  * it with string.
@@ -13,6 +15,17 @@
 #include <string.h>
 #include "huffman.h"
 #include "fileprocessor.h"
+
+/**
+ * Print usage help message in case of error.
+ */
+void printUsage() {
+    printf("Usage: ./huffman.out encode input.txt output.txt\n");
+    printf("       ./huffman.out decode input.txt output.txt\n");
+    printf("       ./huffman.out encodebinary input.txt output.txt\n");
+    printf("       ./huffman.out decodebinary input.txt output.txt\n");
+    printf("       ./huffman.out encodestring \"aaabbc\"");
+}
 
 /**
  * Main function. Reads command line arguments and
@@ -26,7 +39,7 @@ int main(int argc, char *argv[]) {
     /* Check that the correct number of arguments were passed.
      * We expect 4 arguments in case of working with files:
      * 1. the program name (./huffman.out)
-     * 2. the mode (encode or decode)
+     * 2. the mode (encode or decode; enodebinary or decodebinary)
      * 3. the input file name
      * 4. the output file name
      * We expect 3 argumets when working with strings.
@@ -35,9 +48,7 @@ int main(int argc, char *argv[]) {
      * 3. the input string ("cats")
      */
     if (argc < 2) {
-        printf("Usage: ./huffman.out encode input.txt output.txt\n");
-        printf("       ./huffman.out decode input.txt output.txt\n");
-        printf("        ./huffman.out encodestring \"aaabbc\"");
+        printUsage();
         return 1;
     }
 
@@ -55,11 +66,14 @@ int main(int argc, char *argv[]) {
         char *encoded = encodeString(argv[2]);
         printf("Encoded: %s\n", encoded);
         free(encoded);
+    } else if (strcmp(mode, "encodebinary") == 0 && argc == 4) {
+        printf("Binary encoding %s to %s\n", argv[2], argv[3]);
+        encodeFileBinary(argv[2], argv[3]);
+    } else if (strcmp(mode, "decodebinary") == 0 && argc == 4) {
+        printf("Binary decoding %s to %s\n", argv[2], argv[3]);
+        decodeFileBinary(argv[2], argv[3]);
     } else {
-        printf("Error: unknown command or wrong number of arguments.\n");
-        printf("Usage: ./huffman.out encode input.txt output.txt\n");
-        printf("       ./huffman.out decode input.txt output.txt\n");
-        printf("       ./huffman.out encodestring \"aaabbc\"\n");
+        printUsage();
         return 1;
     }
 

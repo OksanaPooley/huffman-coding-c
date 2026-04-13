@@ -70,11 +70,8 @@ void test_encodeDecodeRoundTrip(char *inputFile, char *encodedFile, char *decode
  * @param decodedFile The file to write the decoded output to.
  */
 void test_encodeDecodeBinaryRoundTrip(char *inputFile, char *encodedFile, char *decodedFile) {
-    printf("Running binary roundtrip test on %s\n", inputFile);
     encodeFileBinary(inputFile, encodedFile);
-    printf("Encoding done.\n");
     decodeFileBinary(encodedFile, decodedFile);
-    printf("Decoding done.\n");
 
     if (compareFiles(inputFile, decodedFile)) {
         printf("PASS: test_encodeDecodeBinaryRoundTrip (%s)\n", inputFile);

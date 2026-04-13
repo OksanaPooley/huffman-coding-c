@@ -9,6 +9,7 @@
 
 void encodeFile(char *inputFile, char *outputFile);
 void decodeFile(char *inputFile, char *outputFile);
-
+void encodeFileBinary(char *inputFile, char *outputFile);
+void decodeFileBinary(char *inputFile, char *outputFile);
 
 #endif //FILEPROCESSOR_H
