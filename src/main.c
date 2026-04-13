@@ -5,7 +5,7 @@
  * ./huffman.out decode input.txt output.txt
  * ./huffman.out encodestring "aaabbc"
  * ./huffman.out encodebinary input.txt output.bin
- * ./huffman.out decodebinary input.txt output.bin
+ * ./huffman.out decodebinary input.bin output.txt
  * STRETCH GOAL ./huffman.out decodestring "0010011". This requires keeping record of the 
  * code table to decode the bit string into original text. Need to come up with ways to transport
  * it with string.
@@ -22,8 +22,8 @@
 void printUsage() {
     printf("Usage: ./huffman.out encode input.txt output.txt\n");
     printf("       ./huffman.out decode input.txt output.txt\n");
-    printf("       ./huffman.out encodebinary input.txt output.txt\n");
-    printf("       ./huffman.out decodebinary input.txt output.txt\n");
+    printf("       ./huffman.out encodebinary input.txt encodedoutput.bin\n");
+    printf("       ./huffman.out decodebinary encodedinput.bin output.txt\n");
     printf("       ./huffman.out encodestring \"aaabbc\"");
 }
 
