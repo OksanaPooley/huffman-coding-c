@@ -1,0 +1,4 @@
+Sample text to test encoding text to a binary file
+and decoding it back.
+Can it be decoded to its original text and format?
+End, 4 lines in total.
