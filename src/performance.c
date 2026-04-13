@@ -72,13 +72,24 @@ double measureDecodeTime(char *encodedFile, char *decodedFile) {
  * @param decodedFile File path to file where decoded output is written.
  * @param csv Filepath to CSV file where the results are written.
  */
-// fprintf(csv, "filename,input_size_bytes,encoded_size_bytes,estimated_binary_size_bytes,actual_compression_ratio,estimated_compression_ratio,encode_time_ms,decode_time_ms\n");
 
-// fprintf(csv, "%s,%ld,%ld,%ld,%.2f,%.2f,%.4f\n",
-//     filename,
-//     inputSize,
-//     encodedSize,
-//     inBits = (encodedSize / 8),
-//     (double)encodedSize / inputSize,
-//     (double)(encodedSize / 8) / inputSize,
-//     timeMs);
+/**
+ * Writes a single row of performance results to the CSV file.
+ * @param csv File where the results are to be written.
+ * @param inputFile File path to the original input file.
+ * @param inputSize Size of the input file in bytes.
+ * @param encodedSize Size of the encoded file in bytes.
+ * @param encodedBinarySize Estimated size if file were written in binary.
+ * @param actualRatio Actual compression ratio.
+ * @param estimatedRatio Estimated compression ratio in binary.
+ * @param encodeTimeMs Time it took to encode file in milliseconds.
+ * @param decodeTimeMs Time it took to decode file in milliseconds.
+ */
+void writeCSVRow(FILE *csv, char *inputFile, long inputSize, long encodedSize
+    , long encodedBinarySize, double actualRatio, double estimatedRatio
+    , double encodeTimeMs, double decodeTimeMs) {
+        fprintf(csv, "%s,%ld,%ld,%ld,%.2f,%.2f,%.4f,%.4f\n", inputFile
+        , inputSize, encodedSize, encodedBinarySize, actualRatio
+    , estimatedRatio, encodeTimeMs, decodeTimeMs);
+
+}
