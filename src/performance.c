@@ -4,6 +4,9 @@
  * - Input file size in bytes.
  * - Encoded file size in bytes.
  * - Estimated binary size of encoded file (encoded size / 8).
+ *      This estimate arose from the fact that the encoded file is not
+ *      written in binary, as it is "in the wild", but as a string representation
+ *      of '0' and '1', which gives each char a weight of 8 bits, instead of 1 bit.
  * - Actual compression ratio (encoded size / input size).
  * - Estimated compression ratio (estimated bin size / input size).
  * - Encoding time in milliseconds.
@@ -133,3 +136,42 @@ void measurePerformance(char *inputFile, char *encodedFile, char *decodedFile, F
     printf("Processed: %s\n", inputFile);
 }
 
+/**
+ * Main. Runs performance measurements on all test files and writes
+ * the results to data/performance.csv.
+ */
+int main() {
+    FILE *csv = fopen("data/performance.csv", "w");
+    if (csv == NULL ) {
+        printf("Error: could not open file data/performance.csv for writing.\n");
+        return 1;
+    }
+
+    fprintf(csv, "inputFile,inputSize,encodedSize,encodedBinarySize,actualRatio,estimatedRatio,encodeTimeMs,decodeTimeMs\n");
+
+    char *files[][3] = {
+        {"data/input100bytes.txt",   "data/encode100.txt",   "data/decode100.txt"},
+        {"data/input500bytes.txt",   "data/encode500.txt",   "data/decode500.txt"},
+        {"data/input1000bytes.txt",  "data/encode1000.txt",  "data/decode1000.txt"},
+        {"data/input2000bytes.txt",  "data/encode2000.txt",  "data/decode2000.txt"},
+        {"data/input3000bytes.txt",  "data/encode3000.txt",  "data/decode3000.txt"},
+        {"data/input4000bytes.txt",  "data/encode4000.txt",  "data/decode4000.txt"},
+        {"data/input5000bytes.txt",  "data/encode5000.txt",  "data/decode5000.txt"},
+        {"data/input7500bytes.txt",  "data/encode7500.txt",  "data/decode7500.txt"},
+        {"data/input10000bytes.txt", "data/encode10000.txt", "data/decode10000.txt"},
+        {"data/input15000bytes.txt", "data/encode15000.txt", "data/decode15000.txt"},
+        {"data/input20000bytes.txt", "data/encode20000.txt", "data/decode20000.txt"},
+        {"data/input30000bytes.txt", "data/encode30000.txt", "data/decode30000.txt"},
+        {"data/input40000bytes.txt", "data/encode40000.txt", "data/decode40000.txt"},
+        {"data/input50000bytes.txt", "data/encode50000.txt", "data/decode50000.txt"},
+    };
+
+    int numFiles = sizeof(files) / sizeof(files[0]);
+    for (int i = 0; i < numFiles; i++) {
+        measurePerformance(files[i][0], files[i][1], files[i][2], csv);
+    }
+
+    fclose(csv);
+    printf("Performance results written to data/performance.csv\n");
+    return 0;
+}
