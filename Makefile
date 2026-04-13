@@ -25,6 +25,6 @@ testfileprocessor:
 performance:
 	$(CC) $(CFLAGS) -o performance src/performance.c src/huffman.c src/fileprocessor.c -Isrc
 	./performance
-	
+
 clean: #this is a clean target, it removes all the .out files, called via > make clean
 	rm  *.out
