@@ -40,7 +40,7 @@ long getFileSize(char *filename) {
  * Measures the time it takes to encode a file.
  * @param inputFile File path to input file to be encoded.
  * @param encodedFile File path to file where encoded output is written.
- * @return Decoding time in milliseconds.
+ * @return Encoding time in milliseconds.
  */
 double measureEncodeTime(char *inputFile, char *encodedFile) {
     clock_t start = clock();
@@ -62,16 +62,24 @@ double measureDecodeTime(char *encodedFile, char *decodedFile) {
     return ((double) (end - start) / CLOCKS_PER_SEC) * 1000;
 }
 
-
 /**
- * Manages performance calculations for a single file.
- * Records file sizes, compression ratios and encoding time
- * to csv output file.
- * @param inputFile File path to the input file.
- * @param encodedFile File path to file where coded output is written.
- * @param decodedFile File path to file where decoded output is written.
- * @param csv Filepath to CSV file where the results are written.
+ * Calculates compression metrics from file sizes.
+ * Results stored in provided output parameters (passed in
+ * as pointers, function writes results into them).
+ * @param inputSize Size of the input file in bytes.
+ * @param encodedSize Size of the encoded file in bytes.
+ * @param encodedBinarySize Output: encoded size divided by 8.
+ *      The need for this calculation arises from encoded file
+ *      written in bit string, but not actual binary code.
+ * @param actualRatio Output: ratio of encoded size to input size.
+ * @param estimatedRatio Output: ratio of estimated binary size to input size.
  */
+void calculateCompressionMetrics(long inputSize, long encodedSize, long *encodedBinarySize
+    , double *actualRatio, double *estimatedRatio) {
+        *encodedBinarySize = encodedSize / 8;
+        *actualRatio = (double)encodedSize / inputSize;
+        *estimatedRatio = (double)*encodedBinarySize / inputSize;
+    }
 
 /**
  * Writes a single row of performance results to the CSV file.
@@ -91,5 +99,37 @@ void writeCSVRow(FILE *csv, char *inputFile, long inputSize, long encodedSize
         fprintf(csv, "%s,%ld,%ld,%ld,%.2f,%.2f,%.4f,%.4f\n", inputFile
         , inputSize, encodedSize, encodedBinarySize, actualRatio
     , estimatedRatio, encodeTimeMs, decodeTimeMs);
-
 }
+
+/**
+ * Manages performance calculations for a single file.
+ * Records file sizes, compression ratios and encoding time
+ * to csv output file.
+ * @param inputFile File path to the input file.
+ * @param encodedFile File path to file where coded output is written.
+ * @param decodedFile File path to file where decoded output is written.
+ * @param csv Filepath to CSV file where the results are written.
+ */
+void measurePerformance(char *inputFile, char *encodedFile, char *decodedFile, FILE *csv) {
+    long inputSize = getFileSize(inputFile); // get input file size
+    if (inputSize < 0) {
+        return;
+    }
+    //get encoding and decoding times
+    double encodeTimeMs = measureEncodeTime(inputFile, encodedFile);
+    double decodeTimeMs = measureDecodeTime(encodedFile, decodedFile);
+
+    long encodedSize = getFileSize(encodedFile);
+    if (encodedSize < 0) {
+        return;
+    }
+    //compression metrics
+    long encodedBinarySize;
+    double actualRatio;
+    double estimatedRatio;
+    calculateCompressionMetrics(inputSize, encodedSize, &encodedBinarySize, &actualRatio, &estimatedRatio);
+
+    writeCSVRow(csv, inputFile, inputSize, encodedSize, encodedBinarySize, actualRatio, estimatedRatio, encodeTimeMs, decodeTimeMs);
+    printf("Processed: %s\n", inputFile);
+}
+
