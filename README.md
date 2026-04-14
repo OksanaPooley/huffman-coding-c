@@ -42,6 +42,58 @@ For the sake of the learning experience with the algorithm, we can say that we r
 - If you found code in another language, and then implemented in your own language that is fine - but make sure to document that.
 fileprocessor.c, encodeFile and decodeFile came out very long and I tried to break them up into smaller tasks, which seemed very logical at first. But once I attempted to make all the moving pieces work together, it did not. So I reverted to the bigger functions, which seemed counter intuitive, yet necessary for the process to work given how complex the process itself is.Things got confusing with freeing allocated memory and making sure that there are no memory leaks.
 
+Functions that take output parameters passed in as pointers, save the
+results into them when the need for returning multiple variables arises. Initially, this function had an estimation from text to bit file size, but once I figured out how to add encoding into binary,
+it was simplified. I decided to leave it as an example of a function with pointers to output variables.
+
+```
+/**
+ * Calculates compression metrics from file sizes.
+ * Results stored in provided output parameters (passed in
+ * as pointers, function writes results into them).
+ * @param inputSize Size of the input file in bytes.
+ * @param encodedTextSize Size of the encoded file in bytes.
+ * @param encodedBinarySize Size of the binary-encoded file in bytes.
+ * @param textEncodedRatio Output: ratio of text-encoded size to input size.
+ * @param binaryEncodedRatio Output: ratio of binary-encoded size to input size.
+ */
+void calculateCompressionMetrics(long inputSize, long encodedTextSize, long encodedBinarySize
+    , double *textEncodedRatio, double *binaryEncodedRatio) {
+        *textEncodedRatio = (double)encodedTextSize / inputSize;
+        *binaryEncodedRatio = (double)encodedBinarySize / inputSize;
+    }
+```
+```
+void measurePerformance(char *inputFile, char *encodedTextFile, char *decodedTextFile
+    , char *encodedBinaryFile, char *decodedBinaryFile, FILE *csv)
+    ...
+    double textEncodedRatio;
+    double binaryEncodedRatio;
+    calculateCompressionMetrics(inputSize, encodedTextSize, encodedBinarySize, &textEncodedRatio, &binaryEncodedRatio);
+    ...
+```
+
+Passing in batches of files, I tried to package them as a set:
+```
+   char *files[][5] = {
+    {"data/input100bytes.txt",   "data/encode100.txt",   "data/decode100.txt",   "data/encode100.bin",   "data/decode100bin.txt"},
+    {"data/input500bytes.txt",   "data/encode500.txt",   "data/decode500.txt",   "data/encode500.bin",   "data/decode500bin.txt"},
+    {"data/input1000bytes.txt",  "data/encode1000.txt",  "data/decode1000.txt",  "data/encode1000.bin",  "data/decode1000bin.txt"},
+    {"data/input2000bytes.txt",  "data/encode2000.txt",  "data/decode2000.txt",  "data/encode2000.bin",  "data/decode2000bin.txt"},
+    {"data/input3000bytes.txt",  "data/encode3000.txt",  "data/decode3000.txt",  "data/encode3000.bin",  "data/decode3000bin.txt"},
+    {"data/input4000bytes.txt",  "data/encode4000.txt",  "data/decode4000.txt",  "data/encode4000.bin",  "data/decode4000bin.txt"},
+    {"data/input5000bytes.txt",  "data/encode5000.txt",  "data/decode5000.txt",  "data/encode5000.bin",  "data/decode5000bin.txt"},
+    {"data/input7500bytes.txt",  "data/encode7500.txt",  "data/decode7500.txt",  "data/encode7500.bin",  "data/decode7500bin.txt"},
+    {"data/input10000bytes.txt", "data/encode10000.txt", "data/decode10000.txt", "data/encode10000.bin", "data/decode10000bin.txt"},
+    {"data/input15000bytes.txt", "data/encode15000.txt", "data/decode15000.txt", "data/encode15000.bin", "data/decode15000bin.txt"},
+    {"data/input20000bytes.txt", "data/encode20000.txt", "data/decode20000.txt", "data/encode20000.bin", "data/decode20000bin.txt"},
+    {"data/input30000bytes.txt", "data/encode30000.txt", "data/decode30000.txt", "data/encode30000.bin", "data/decode30000bin.txt"},
+    {"data/input40000bytes.txt", "data/encode40000.txt", "data/decode40000.txt", "data/encode40000.bin", "data/decode40000bin.txt"},
+    {"data/input50000bytes.txt", "data/encode50000.txt", "data/decode50000.txt", "data/encode50000.bin", "data/decode50000bin.txt"},
+};
+```
+This got ugly quickly. I made a mistake in the number of arguments, and files ended up being overwritten, corrupting my initial set of data input files that I had so carefully produced from using Lorem Ipsum generator[1].
+There has got to be a better way. Programmers pass in batches of file names all the time.
 ## Summary
 - Provide a summary of your findings
 - What did you learn?
@@ -51,7 +103,7 @@ Testing, figuring out best structures, check if my assumptions are correct
 
 ## References
 
-[]Lorem Ipsum. lipsum.com. Retrieved April 12, 2026 from https://www.lipsum.com/
+[1]Lorem Ipsum. lipsum.com. Retrieved April 12, 2026 from https://www.lipsum.com/
 
 []Time and Space Complexity of Huffman Coding Algorithm. 2025. GeeksforGeeks. Retrieved April 12, 2026 from https://www.geeksforgeeks.org/dsa/time-and-space-complexity-of-huffman-coding-algorithm/
 
