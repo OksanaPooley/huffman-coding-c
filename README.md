@@ -20,6 +20,11 @@ Make sure to include the following:
 - Space Complexity
 - General analysis of the algorithm/datastructure
 'header overhead affects compression ratios differently for smaller vs large files
+The finding that was a moment of realization for me once I realized that I need to be
+writing into a .bin file, generated my first data table, triple checked the calculations and realized
+that text simply converted to a sequence of $1$ and $0$ is actually roughly 4 times bigger than the original input file!
+text encoding makes the files larger (about 4 times), while binary encoding makes it smaller
+
 ## Empirical Analysis
 - What is the empirical analysis?
 - Provide specific examples / data.

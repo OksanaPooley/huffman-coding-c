@@ -16,6 +16,7 @@
 #include <string.h>
 #include "huffman.h"
 #include "fileprocessor.h"
+#include "performance.h"
 
 /**
  * Print usage help message in case of error.
@@ -25,8 +26,8 @@ void printUsage() {
     printf("       ./huffman.out decode input.txt output.txt\n");
     printf("       ./huffman.out encodebinary input.txt encodedoutput.bin\n");
     printf("       ./huffman.out decodebinary encodedinput.bin output.txt\n");
-    printf("       ./huffman.out encodestring \"aaabbc\"");
-    printf("       ./huffman.out performance data/batch1.txt data/performance.csv");
+    printf("       ./huffman.out encodestring \"aaabbc\"\n");
+    printf("       ./huffman.out performance data/batch1.txt data/performance.csv\n");
 }
 
 /**
@@ -41,10 +42,10 @@ int main(int argc, char *argv[]) {
     /* Check that the correct number of arguments were passed.
      * We expect 4 arguments in case of working with files:
      * 1. the program name (./huffman.out)
-     * 2. the mode (encode or decode; enodebinary or decodebinary)
+     * 2. the mode (encode or decode; encodebinary or decodebinary)
      * 3. the input file name
      * 4. the output file name
-     * We expect 3 argumets when working with strings.
+     * We expect 3 arguments when working with strings.
      * 1. the program name (./huffman.out)
      * 2. the mode (encodestring)
      * 3. the input string ("cats")
