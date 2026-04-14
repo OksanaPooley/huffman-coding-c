@@ -55,10 +55,10 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    /* Store the arguments in named variables for clarity */
-    char *mode      = argv[1];
+    // Mode
+    char *mode = argv[1];
 
-    /* Call the appropriate function based on the mode */
+    //Call the appropriate function based on the mode
     if (strcmp(mode, "encode") == 0 && argc == 4) {
         printf("Encoding %s to %s\n", argv[2], argv[3]);
         encodeFile(argv[2], argv[3]);

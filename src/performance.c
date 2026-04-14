@@ -163,6 +163,8 @@ void measurePerformance(char *inputFile, char *encodedTextFile, char *decodedTex
 /**
  * Runs performance measurements on all files listed in the
  * config file and writes results to the output CSV file.
+ * config file contains file names to be processed in the following order:
+ * inputFile encodedTextFile decodedTextFile encodedBinaryFile decodedBinaryFile
  * @param configFile Path to config file listing file triplets.
  * @param csvFile Path to output CSV file.
  */

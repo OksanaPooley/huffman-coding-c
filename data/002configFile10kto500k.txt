@@ -1,0 +1,13 @@
+data/09input10000bytes.txt data/09TextEncoded10000.txt data/09TextDecoded10000.txt data/09BinEncoded10000.bin data/09BinDecoded10000.txt
+data/10input15000bytes.txt data/10TextEncoded15000.txt data/10TextDecoded15000.txt data/10BinEncoded15000.bin data/10BinDecoded15000.txt
+data/11input20000bytes.txt data/11TextEncoded20000.txt data/11TextDecoded20000.txt data/11BinEncoded20000.bin data/11BinDecoded20000.txt
+data/12input30000bytes.txt data/12TextEncoded30000.txt data/12TextDecoded30000.txt data/12BinEncoded30000.bin data/12BinDecoded30000.txt
+data/13input40000bytes.txt data/13TextEncoded40000.txt data/13TextDecoded40000.txt data/13BinEncoded40000.bin data/13BinDecoded40000.txt
+data/14input50000bytes.txt data/14TextEncoded50000.txt data/14TextDecoded50000.txt data/14BinEncoded50000.bin data/14BinDecoded50000.txt
+data/15input75000bytes.txt data/15TextEncoded75000.txt data/15TextDecoded75000.txt data/15BinEncoded75000.bin data/15BinDecoded75000.txt
+data/16input100000bytes.txt data/16TextEncoded100000.txt data/16TextDecoded100000.txt data/16BinEncoded100000.bin data/16BinDecoded100000.txt
+data/17input150000bytes.txt data/17TextEncoded150000.txt data/17TextDecoded150000.txt data/17BinEncoded150000.bin data/17BinDecoded150000.txt
+data/18input200000bytes.txt data/18TextEncoded200000.txt data/18TextDecoded200000.txt data/18BinEncoded200000.bin data/18BinDecoded200000.txt
+data/19input300000bytes.txt data/19TextEncoded300000.txt data/19TextDecoded300000.txt data/19BinEncoded300000.bin data/19BinDecoded300000.txt
+data/20input400000bytes.txt data/20TextEncoded400000.txt data/20TextDecoded400000.txt data/20BinEncoded400000.bin data/20BinDecoded400000.txt
+data/21input500000bytes.txt data/21TextEncoded500000.txt data/21TextDecoded500000.txt data/21BinEncoded500000.bin data/21BinDecoded500000.txt

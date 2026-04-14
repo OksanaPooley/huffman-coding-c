@@ -7,7 +7,7 @@
 
 CC = gcc   # This variable is which compiler to use, we will use the variable later by $(CC)
 CFLAGS = -Wall  # this variable is command line arguments
-CFILES =  src/huffman.c src/fileprocessor.c src/main.c # this variable is the list of files to compile - UPDATE THIS LINE with your files
+CFILES = src/huffman.c src/fileprocessor.c src/performance.c src/main.c # this variable is the list of files to compile - UPDATE THIS LINE with your files
 
 all: huffman  #runs target huffman if nothing is passed into make
 
