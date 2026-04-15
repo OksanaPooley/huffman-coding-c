@@ -22,10 +22,6 @@ testfileprocessor:
 	$(CC) $(CFLAGS) -o testFileprocessor tests/testFileprocessor.c src/huffman.c src/fileprocessor.c -Isrc
 	./testFileprocessor
 
-# performance:
-# 	$(CC) $(CFLAGS) -o performance src/performance.c src/huffman.c src/fileprocessor.c -Isrc
-# 	./performance
-
 testperformance:
 	$(CC) $(CFLAGS) -o testPerformance tests/testPerformance.c src/huffman.c src/fileprocessor.c src/performance.c -Isrc
 	./testPerformance
