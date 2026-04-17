@@ -74,7 +74,13 @@ The chart below focuses on smaller file sizes, using an independent run of a sma
 ![alt text](report_graphics/04.compression_ratio_txtvsbin_compchart_smalldata.png)    
 Fig. 04. Comparison chart of the compression ratios of Huffman encoded files using smaller file sizes to illustrate the effect of encoding overhead.    
 
-![alt text](report_graphics/EncodingDecodingLargeData_with_equations.png)
+![alt text](report_graphics/EncodingDecodingAllData_with_equations.png)   
+Fig. . Encoding and Decoding Data. Speed comparison with trendline and equations. All data.
+
+
+
+![alt text](report_graphics/EncodingDecodingLargeData_with_equations.png)   
+Fig. . Encoding and Decoding Data. Speed comparison with trendline and equations. Focus on larger data.
 
 ## Application
 - What is the algorithm/datastructure used for?
