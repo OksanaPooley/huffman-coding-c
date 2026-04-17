@@ -69,6 +69,11 @@ The chart illustrates that text-to-text encoding does not produce a true compres
 
 Also worth noting is the high initial compression ratio for both encodings, which is the result of encoding overhead. In the context of Huffman coding, the term “encoding overhead” refers to the additional data that must be stored alongside the compressed content to make decoding possible. It includes the tree structure, the code key table, and other file metadata. This overhead has a disproportionately large effect on smaller files but becomes negligible as file size increases. For the text-to-binary encoding, the compression ratio begins at $1.3$, then falls to $0.72$, $0.64$, $0.58$, and eventually stabilizes at $0.54$. This trend occurs because the encoding overhead significantly inflates small files (such as the $100$ byte example), but once the file size reaches $5000$ bytes, its effect becomes negligible.
 
+The chart below focuses on smaller file sizes, using an independent run of a smaller portion of the same dataset rather than a subset of the larger sample above.
+
+![alt text](report_graphics/04.compression_ratio_txtvsbin_compchart_smalldata.png)    
+Fig. 04. Comparison chart of the compression ratios of Huffman encoded files using smaller file sizes to illustrate the effect of encoding overhead.    
+
 
 ## Application
 - What is the algorithm/datastructure used for?
