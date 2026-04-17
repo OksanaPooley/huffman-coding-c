@@ -74,6 +74,11 @@ The chart below focuses on smaller file sizes, using an independent run of a sma
 ![alt text](report_graphics/04.compression_ratio_txtvsbin_compchart_smalldata.png)    
 Fig. 04. Comparison chart of the compression ratios of Huffman encoded files using smaller file sizes to illustrate the effect of encoding overhead.    
 
+
+In order to compare the speed of encoding and decoding data, I created $3$ different batches of data. First, I ran all the files from $100$ 
+bytes to $500,000$ bytes. Then, noticing inconsistencies and "jumps" in the data at the lower end, I created a batch of what I called 
+"small data" — files from $100$ bytes to $20,000$ bytes.  This way, the inconsistencies can be more closely examined. Also, knowing that overall performance generally evens out as data grows, I created a third batch of "large data", which includes files from $10,000$ to $500,000$ bytes. This cuts out the "noise" of smaller files that tend to be most affected by factors like coding overhead. Below, I will conduct an analysis of my findings.
+
 ![alt text](report_graphics/EncodingDecodingAllData_with_equations.png)   
 Fig. 05. Encoding and Decoding Data. Speed comparison with trendline and equations. All data.
 
