@@ -75,12 +75,31 @@ The chart below focuses on smaller file sizes, using an independent run of a sma
 Fig. 04. Comparison chart of the compression ratios of Huffman encoded files using smaller file sizes to illustrate the effect of encoding overhead.    
 
 ![alt text](report_graphics/EncodingDecodingAllData_with_equations.png)   
-Fig. . Encoding and Decoding Data. Speed comparison with trendline and equations. All data.
+Fig. 05. Encoding and Decoding Data. Speed comparison with trendline and equations. All data.
 
+
+
+
+![alt text](report_graphics/EncodingDecodingSmallData_with_equations.png)
+Fig. 06. Encoding and Decoding Data. Speed comparison with trendline and equations. Small data.   
+The equation for text to text file encoding is $y = -3E-09x^2 + 0.0002x + 0.6551$ with best obtainable $R^2 = 0.9198$ using standard Excel capabilities. Its more conventional notation is $y = -0.000000003x^2 + 0.0002x + 0.6551$, and represented as Big O, it is $O(n^2)$. Though the equation is classified as quadratic, its practical growth rate remains modest because of how small the coefficient is.   
+
+
+The equation for text to text decoding is $y = -3E-09x^2 + 0.0002x + 0.3283$ with best attainable $R² = 0.9338$ using standard Excel tools. In more conventional notation, 
+$y = -0.000000003x^2 + 0.0002x + 0.3283$, can be represented in Big O notation as $O(n^2)$. The quadratic term dominates growth here, though the very small coefficient means 
+it grows very slowly in practice.   
+
+The equation for text to binary encoding is $y = -3E-09x^2 + 0.0002x + 0.4067$, rewritten as $y = -0.000000003x^2 + 0.0002x + 0.4067$, with the best achievable $R^2 = 0.9712$ using standard Excel tools. Represented as Big O notation, this is $O(n^2)$; the quadratic term 
+dominates growth, though the extremely small 
+leading coefficient suppresses growth significantly.
+
+The equation for binary to text decoding is $y = 0.5767e^{0.00005767x}$, with $R^2 = 0.9394$, the best $R^2$ value obtainable on this data using standard Excel tools. Represented as Big O notation, this is $O(e^n)$; $y$ grows exponentially with $x$, albeit at a very slow rate due to the small exponent.
+
+The conclusion from the smaller data analysis section is that smaller files are very sensitive to coding overhead, system "noise", and errors.
 
 
 ![alt text](report_graphics/EncodingDecodingLargeData_with_equations.png)   
-Fig. . Encoding and Decoding Data. Speed comparison with trendline and equations. Focus on larger data.
+Fig. 07. Encoding and Decoding Data. Speed comparison with trendline and equations. Focus on larger data.
 
 ## Application
 - What is the algorithm/datastructure used for?
