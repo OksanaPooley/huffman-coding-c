@@ -148,8 +148,7 @@ To conclude the empirical analysis, we observed the following patterns in data b
 
 
 ## Implementation
-- What language did you use?
-- What libraries did you use?
+
 - What were the challenges you faced?
 - Provide key points of the algorithm/datastructure implementation, discuss the code.
 To implement the Huffman Coding Algorithm, I used C with the following 
@@ -159,8 +158,101 @@ standard libraries:
 - `<stdlib.h>` — memory management (e.g. `malloc`, `free`)
 - `<time.h>` — timing and performance measurement.
 
-I started by reading through the "Huffman Coding" section in the Grokking's *Algorithms* textbook to get a basis for understanding the algorithm. In order to find an implementation, I researched on Codecademy [3] and W3Schools [6], along with several other websites. Soon it became apparent that the information is often contradictory. I turned to CLRS [2] as the authoritative source and basis for further implementation.   
-[Huffman psuedo code](#huffman-pseudocode) is illustrated above in the Algorithm Analysis section.
+I started by reading through the "Huffman Coding" section in the *Grokking Algorithms* textbook to get a basis for understanding the algorithm. In order to find an implementation, I researched on Codecademy [3] and W3Schools [6], along with several other websites. Soon it became apparent that the information is often contradictory. I turned to CLRS [2] as the authoritative source and basis for further implementation.   
+[Huffman pseudo code](#huffman-pseudocode) is illustrated above in the Algorithm Analysis section.
+
+The implementation has a straightforward Node struct and a MinHeap struct in `huffman.h`. In huffman.c, there are Node functions that create a node, determine if it is a leaf node, and free the tree. It is particularly important when working in C to carefully free all allocated memory when it is no longer in use.
+
+For instance, in order to free the tree, it is imperative to free each node's left and right children, and then the node itself, as illustrated below. If the parent node is freed first, then the connection to the children is lost and a memory leak ensues.
+```c
+void freeTree(Node *node) {
+    if (node == NULL) {
+        return;
+    }
+    freeTree(node->left);
+    freeTree(node->right);
+    free(node);
+}
+```
+
+To create a min heap, memory management must take place. If an allocation is not successful, there is a free(heap) call to make sure there is no partial memory use without a purpose.
+```c
+MinHeap *createMinHeap(int capacity) {
+    MinHeap *heap = (MinHeap*)malloc(sizeof(MinHeap));
+    if (heap == NULL) {
+        printf("Error: could not allocate memory for heap.\n");
+        return NULL;
+    }
+    heap->size = 0;
+    heap->capacity = capacity;
+    heap->array = (Node**)malloc(capacity *sizeof(Node *));
+    if (heap->array == NULL) {
+        printf("Error: could not allocate memory for heap array.\n");
+        free(heap); // to avoid memory leak, the heap needs to be freed
+        return NULL;
+    }
+    return heap;
+}
+```
+
+There are heap functions that remained local to the huffman.c that are important for the implementation of the min heap. They are `heapifyDown` and `heapifyUp`. Their purpose is to restore order in a heap after a Node has been inserted.
+
+```c
+void heapifyDown(MinHeap *heap, int index) {
+    int smallest = index;
+    int left = 2 * index + 1;
+    int right = 2 * index + 2;
+
+    if (left < heap->size && heap->array[left]->freq < heap->array[smallest]->freq) {
+        smallest = left;
+    }
+    if (right < heap->size && heap->array[right]->freq < heap->array[smallest]->freq) {
+        smallest = right;
+    }
+    if (smallest != index) {
+        swapNodes(&heap->array[smallest], &heap->array[index]);
+        heapifyDown(heap, smallest);
+    }
+}
+```
+
+```c
+void heapifyUp(MinHeap *heap, int index) {
+    int parent = (index -1) / 2;
+    if (index > 0 && heap->array[index]->freq < heap->array[parent]->freq) {
+        swapNodes(&heap->array[index], &heap->array[parent]);
+        heapifyUp(heap, parent);
+    }
+}
+```
+
+They are called by other heap management functions, such as `insertNodeMinHeap()`, `extractMinNode()`, and `buildMinHeap(MinHeap *heap)`.
+
+Before a Huffman tree can be built, character frequencies must be calculated. The calculations must be retained somewhere, so the function `calculateFrequencies()` not only counts how many times each character appears, it also creates a node for each character and inserts it into an existing min heap created earlier.
+
+```c
+void calculateFrequencies(char *text, MinHeap *heap) {
+    int count[256] = {0}; // initialize all 256 elements to 0
+
+    for (int i = 0; text[i]; i++) { // count frequency of each char using ASCII as index
+        count[(unsigned char)text[i]]++;
+    }
+    for (int i = 0; i < 256; i++) { // build a leaf node for each unique character, insert into heap
+        if (count[i] > 0) {
+            insertNodeMinHeap(heap, createNode((char)i, count[i]));
+        }
+    }
+}
+```
+Huffman functions:
+void calculateFrequencies(char *text, MinHeap *heap);
+Node *buildHuffmanTree(MinHeap *heap);
+void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top);
+void HuffmanCodes(char data[], int freq[], int size);
+
+// Encode and decode functions:
+char *encodeString(char *text);
+char *decodeString(Node *root, char *encoded);
 
 
 fileprocessor.c, encodeFile and decodeFile came out very long and I tried to break them up into smaller tasks, which seemed very logical at first. But once I attempted to make all the moving pieces work together, it did not. So I reverted to the bigger functions, which seemed counter intuitive, yet necessary for the process to work given how complex the process itself is.Things got confusing with freeing allocated memory and making sure that there are no memory leaks.
