@@ -67,8 +67,8 @@ Fig. 03. Comparison chart of the compression ratios of Huffman encoded files.
 
 The chart illustrates that text-to-text encoding does not produce a true compression ratio, but rather a multiplication ratio, as the output is approximately $4.5$ times larger than the input file (exact values for each point are provided in Table Fig. 01).
 
-Also worth noting is the high initial number for the compression ratio for both encodings, which indicates that the compression is poor (even expansion, if it is higher than $1$). This is very likely the result of encoding overhead. In the context of Huffman coding, the term “encoding overhead” refers to the additional data that must be stored alongside the compressed content to make decoding possible. It includes the tree structure, the code key table, and other file metadata. This overhead has a disproportionately large effect on smaller files but becomes negligible as file size increases. For the text-to-binary encoding, the compression ratio begins at $1.3$, then falls to $0.72$, $0.64$, $0.58$, and eventually stabilizes at $0.54$. This trend occurs because the encoding overhead significantly inflates small files (such as the $100$ byte example), but once the file size reaches $5000$ bytes, its effect becomes negligible.
-
+Also worth noting is the high initial number for the compression ratio for both encodings, which indicates that the compression is poor (even expansion, if it is higher than $1$). This is very likely the result of encoding overhead. In the context of Huffman coding, the term “encoding overhead” refers to the additional data that must be stored alongside the compressed content to make decoding possible. It includes the tree structure, the code key table, and other file metadata. This overhead has a disproportionately large effect on smaller files but becomes negligible as file size increases. For the text-to-binary encoding, the compression ratio begins at $1.3$, then falls to $0.72$, $0.64$, $0.58$, and eventually stabilizes at $0.54$. This trend occurs because the encoding overhead significantly inflates small files (such as the $100$ byte example), but once the file size reaches $5000$ bytes, its effect becomes negligible.   
+For the text-to-text encoding, what should be a compression ratio is instead a multiplication ratio. Interestingly, this ratio mirrors the pattern of the binary compression ratio very closely (as illustrated in the graph below). The initial number is $6.74$, then it falls to $4.87$, then $4.61$, $4.45$, and eventually stabilizes at around $4.29−4.3$.   
 The chart below focuses on smaller file sizes, using an independent run of a smaller portion of the same dataset rather than a subset of the larger sample above.
 
 ![alt text](report_graphics/04.compression_ratio_txtvsbin_compchart_smalldata.png)    
@@ -122,13 +122,15 @@ The graph in Fig. 07 above showcases the results of "large data" runs.
 
 For the text-to-binary file encoding, the equation is $y = 4E-05x^{1.1355}$ with $R^2 = 0.9893$, calculated using standard Excel capabilities. To simplify, the equation can be rewritten as $y = 0.00004x^{1.1355}$, which in Big O notation is $O(n^{1.1355})$. This is very close to $O(n)$; the fractional exponent suggests slightly superlinear growth — faster than linear, but nowhere near quadratic.   
 
-For the binary-to-text file decoding, the equation is $y = 0.0002x - 2.8704$ with $R^2 = 0.9945$ obtained using standard Excel tools. The Big O notation in this case is a very clear $O(n)$.
+For the binary-to-text file decoding, the equation is $y = 0.0002x - 2.8704$ with $R^2 = 0.9945$ obtained using standard Excel tools. The Big O notation in this case is a very clear $O(n)$. This could be because decoding involves traversing an already built tree.
 
-For the text-to-text encoding, the equation is $y = 5E-05x^{1.137}$ with $R^2 = 0.996$, calculated using standard Excel capabilities. The equation can be further simplified to $y=0.00005x^{1.137}$. Big O can be written as $O(n^{1.137})$, which is much closer to simply $O(n)$ than to $O(n^2)$. It contains the fractional exponent that indicates growth that is slightly faster than linear, but still very far from quadratic.
+For the text-to-text encoding, the equation is $y = 5E-05x^{1.137}$ with $R^2 = 0.996$, calculated using standard Excel capabilities. The equation can be further simplified to $y=0.00005x^{1.137}$. Big O can be written as $O(n^{1.137})$, which is much closer to $O(n)$ than to $O(n^2)$. It contains the fractional exponent that indicates growth that is slightly faster than linear, but still very far from quadratic.
 
+For the text-to-text decoding, the equation is $y = 4E-05x^{1.1654}$ with $R^2 = 0.9733$ obtained using standard Excel tools. The equation can be rewritten as $y = 0.00004x^{1.1654}$. As Big O, it can be written as $O(n^{1.1654})$, which is a fractional exponent that indicates growth slightly faster than the linear $O(n)$.
     
+Overall, the pattern of fractional exponents is very clear. My theory is that the fractional exponents are the result of using arrays to construct the priority queue when implementing the min-heap and building the Huffman Tree. It is consistent with the expected $O(n \log n)$ complexity of Huffman encoding. With large data, this overhead adds up and becomes visible.
 
-My theory is that the fractional exponents are the result of using arrays to construct the priority queue when implementing the min-heap and building the Huffman Tree. With large data, this overhead adds up and becomes visible.
+To conclude empirical analysis, we observed the following patterns in data behavior. Small data has the most inconsistencies and vulnerabilities to overhead and other system inconsistencies. 
 ## Application
 - What is the algorithm/datastructure used for?
 - Provide specific examples
