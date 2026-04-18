@@ -8,9 +8,17 @@
 - What is the problem it solves? lossless data compression
 - Provide a brief history of the algorithm/datastructure. (make sure to cite sources)
 - Provide an introduction to the rest of the paper. 
-
-Rooted, binary trees, with letters on leaves only, no chance of doubling up with code on a letter along the road.
-This research project is going to explore the scalability of Huffman Coding Algorithm, its ability to handle large volumes of data, compare runtime while running small data sets vs large data sets.
+## Table of Contents
+- [Research Paper](#research-paper)
+  - [Introduction](#introduction)
+  - [Table of Contents](#table-of-contents)
+  - [Algorithm Analysis](#algorithm-analysis)
+  - [Empirical Analysis](#empirical-analysis)
+  - [Application](#application)
+  - [Implementation](#implementation)
+  - [Summary](#summary)
+  - [LLM Use Disclosure](#llm-use-disclosure)
+  - [References](#references)
 
 ## Algorithm Analysis
 
@@ -22,8 +30,8 @@ The pseudocode for Huffman Coding below was adapted from the CLRS textbook [2] w
 
 In the code below, $C$ is a set of $n$ characters, and each character $c$ that is an element of set $C$, is an object with an attribute of $c.freq$, which gives its frequency in the dataset.
 
-The algorithm builds tree $T$, bottom up, using the optimal solution. It begins with a set of $|C|$ leaves, performs $|C|-1$ merging operations to create the final tree. It uses a minimum-priority queue $Q$ that orders objects by their $.freq$ attribute to merge the two least-frequent objects together. The result of these two objects merging is a new object whose frequency is now the sum of the frequencies of the two merged objects.
-
+The algorithm builds tree $T$, bottom up, using the optimal solution. It begins with a set of $|C|$ leaves, performs $|C|-1$ merging operations to create the final tree. It uses a minimum-priority queue $Q$ that orders objects by their $.freq$ attribute to merge the two least-frequent objects together. The result of these two objects merging is a new object whose frequency is now the sum of the frequencies of the two merged objects.   
+<a id="huffman-pseudocode"></a>   
 **Huffman($C$):**
 ```
 n ← |C|          // n elements (characters) in set C
@@ -130,7 +138,7 @@ For the text-to-text decoding, the equation is $y = 4E-05x^{1.1654}$ with $R^2 =
     
 Overall, the pattern of fractional exponents is very clear. My theory is that the fractional exponents are the result of using arrays to construct the priority queue when implementing the min-heap and building the Huffman Tree. It is consistent with the expected $O(n \log n)$ complexity of Huffman encoding. With large data, this overhead adds up and becomes visible.
 
-To conclude the empirical analysis, we observed the following patterns in data behavior. "Small data" has the most inconsistencies and vulnerabilities to overhead and system noise. Its observed growth rate is quadratic and even exponential in one case. This data sample requires further and more detailed study, which, given the time constraints of this project, is set as a stretch goal. The sample with "all data" gives straight $O(n)$ linear behavior across the board, confirmed by very high $R^2$ values. The "large data" has slightly fractional exponents in three out of four cases, which, without the distraction of the small files, strongly suggests $O(n \log n)$ behavior, demonstrating the algorithm's scalability.
+To conclude the empirical analysis, we observed the following patterns in data behavior. "Small data" has the most inconsistencies and vulnerabilities to overhead and system noise. Its observed growth rate is quadratic and even exponential in one case. This data sample requires further and more detailed study, which, given the time constraints of this project, is set as a stretch goal. The sample with "all data" gives straight $O(n)$ linear behavior across the board, confirmed by very high $R^2$ values. The "large data" has slightly fractional exponents in three out of four cases, which, without the distraction of the small files, strongly suggests $O(n\ \log n)$ behavior, demonstrating the algorithm's scalability.
 
 ## Application
 - What is the algorithm/datastructure used for?
@@ -143,10 +151,18 @@ To conclude the empirical analysis, we observed the following patterns in data b
 - What language did you use?
 - What libraries did you use?
 - What were the challenges you faced?
-One thing became clear when I was deep into my code was that in order to achieve true compression, I would need to implement a bit buffer, bit reading and writing functions, tree serialization and deserialization, byte level file input and output, bitwise operators and many other functions and structures that are far beyond the scope of my knowledge at this time. I wish I had realized this earlier in the project, and maybe simplified it to focus on the bit "wrangling" part with a lesser focus on the Huffman Algorithm part. That would, however, defeat the purpose of the assignemnt.
-For the sake of the learning experience with the algorithm, we can say that we realize that because $0$ and $1$ are stored as characters in our files, our files are eight times bigger than they need to be. Each character is $1$ byte, which is $8$ bits, so instead of taking up $1$ bit, a $0$ or a $1$ in the output text file is taking up $8$ bits.
 - Provide key points of the algorithm/datastructure implementation, discuss the code.
-- If you found code in another language, and then implemented in your own language that is fine - but make sure to document that.
+To implement the Huffman Coding Algorithm, I used C with the following 
+standard libraries:
+- `<string.h>` — string manipulation (e.g. `strlen`, `strcpy`)
+- `<stdio.h>` — standard input/output (e.g. `printf`, `fopen`)
+- `<stdlib.h>` — memory management (e.g. `malloc`, `free`)
+- `<time.h>` — timing and performance measurement.
+
+I started by reading through the "Huffman Coding" section in the Grokking's *Algorithms* textbook to get a basis for understanding the algorithm. In order to find an implementation, I researched on Codecademy [3] and W3Schools [6], along with several other websites. Soon it became apparent that the information is often contradictory. I turned to CLRS [2] as the authoritative source and basis for further implementation.   
+[Huffman psuedo code](#huffman-pseudocode) is illustrated above in the Algorithm Analysis section.
+
+
 fileprocessor.c, encodeFile and decodeFile came out very long and I tried to break them up into smaller tasks, which seemed very logical at first. But once I attempted to make all the moving pieces work together, it did not. So I reverted to the bigger functions, which seemed counter intuitive, yet necessary for the process to work given how complex the process itself is.Things got confusing with freeing allocated memory and making sure that there are no memory leaks.
 
 Functions that take output parameters passed in as pointers, save the
@@ -222,6 +238,9 @@ https://www.codecademy.com/resources/docs/general/algorithm/huffman-coding
 *Information Processing Letters* 179, 106274. https://doi.org/10.1016/j.ipl.2022.106274
 
 [5] Anisha Verma. 2025. What is Huffman Coding in DAA? Intellipaat. Retrieved April 16, 2026, from https://intellipaat.com/blog/huffman-coding/
+
+[6] W3Schools. 2026. Huffman Decoding - DSA Try It Editor. Retrieved April 6, 2026, from 
+https://www.w3schools.com/dsa/trydsa.php?filename=demo_huffman_decoding
 
 []John Morris. 1998. Huffman Encoding & Decoding Animation. University of Pittsburgh. Retrieved April 12, 2026 from https://people.cs.pitt.edu/~kirk/cs1501/animations/Huffman.html
 
