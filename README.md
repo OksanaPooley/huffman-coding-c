@@ -130,7 +130,8 @@ For the text-to-text decoding, the equation is $y = 4E-05x^{1.1654}$ with $R^2 =
     
 Overall, the pattern of fractional exponents is very clear. My theory is that the fractional exponents are the result of using arrays to construct the priority queue when implementing the min-heap and building the Huffman Tree. It is consistent with the expected $O(n \log n)$ complexity of Huffman encoding. With large data, this overhead adds up and becomes visible.
 
-To conclude empirical analysis, we observed the following patterns in data behavior. Small data has the most inconsistencies and vulnerabilities to overhead and other system inconsistencies. 
+To conclude the empirical analysis, we observed the following patterns in data behavior. "Small data" has the most inconsistencies and vulnerabilities to overhead and system noise. Its observed growth rate is quadratic and even exponential in one case. This data sample requires further and more detailed study, which, given the time constraints of this project, is set as a stretch goal. The sample with "all data" gives straight $O(n)$ linear behavior across the board, confirmed by very high $R^2$ values. The "large data" has slightly fractional exponents in three out of four cases, which, without the distraction of the small files, strongly suggests $O(n \log n)$ behavior, demonstrating the algorithm's scalability.
+
 ## Application
 - What is the algorithm/datastructure used for?
 - Provide specific examples
