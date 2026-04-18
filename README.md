@@ -244,11 +244,33 @@ void calculateFrequencies(char *text, MinHeap *heap) {
     }
 }
 ```
-Huffman functions:
-void calculateFrequencies(char *text, MinHeap *heap);
-Node *buildHuffmanTree(MinHeap *heap);
-void generateCodes(Node *root, char codes[][MAX_TREE_HEIGHT], int arr[], int top);
-void HuffmanCodes(char data[], int freq[], int size);
+
+The Huffman Tree is built closely following the [pseudocode](#huffman-pseudocode) above.
+```c
+Node *buildHuffmanTree(MinHeap *heap) {
+    while (heap->size > 1) {
+        Node *x = extractMinNode(heap); // x <- Extract-Min(Q)
+        Node *y = extractMinNode(heap); // y <- Extract-Min(Q)
+        Node *z = createNode('\0', x->freq + y->freq); // new internal node z, freq of x + freq of y
+        z->left = x; // assign x as left node
+        z->right = y; // assign y as right node
+        insertNodeMinHeap(heap, z); // insert z into Queue
+    }
+    return extractMinNode(heap); //return the root of the Huffman Tree
+}
+```
+The `generateCodes()` function then recursively traverses the Huffman Tree and generates binary codes for each character. It assigns $0$ for each left branch step and $1$ for each right branch step. If the node is a leaf, then the collected $1$s and $0$s are saved as a string in a 2D codes array indexed by ASCII value. The part that saves the  generated code is as follows:
+```c
+    if (isLeaf(root)) {
+        for (int i = 0; i < top; i++) {
+            codes[(unsigned char)root->charValue][i] = arr[i] + '0';
+        }
+        codes[(unsigned char)root->charValue][top] = '\0'; 
+    }
+```    
+It converts the accumulated integer values of $0$ and $1$ into their character equivalents and stores them as a null-terminated string at the character's ASCII index in the codes array. This is where I may have missed my first opportunity to realize that the result must be in binary, and not a string of characters. At the time, however, I was focused on seeing the output of the encode function and making sure that it is producing encoded text correctly. 
+
+
 
 // Encode and decode functions:
 char *encodeString(char *text);
