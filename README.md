@@ -82,15 +82,30 @@ bytes to $500,000$ bytes. Then, noticing inconsistencies and "jumps" in the data
 ![alt text](report_graphics/EncodingDecodingAllData_with_equations.png)   
 Fig. 05. Encoding and Decoding Data. Speed comparison with trendline and equations. All data.
 
+The table above summarizes all data collected for encoding and decoding times for both text-to-text and text-to-binary-to-text. Let us walk through each case and equation. In order to fit the best trendline, I used $R^2$ values instead of just estimating what looks best.   
 
+The trendline for text-to-binary file encoding can be described with the following equation $y = 0.0002x + 1.8333$, with a very good $R^2 = 0.9922$ obtained using standard Excel tools. The Big O notation is $O(n)$, which is expected for Huffman encoding.
 
+The trendline for binary-to-text decoding is $y = 0.0002x + 1.2672$ with $R^2 = 0.9963$, calculated using Excel. In Big O notation, it is $O(n)$, which is expected for the task.
+
+The text-to-text encoding trendline is $y = 0.0003x + 2.2967$ with a very good $R^2 = 0.9913$, calculated using standard Excel tools. The equation can be written in Big O notation as $O(n)$, just as expected for this task.
+
+The trendline for text-to-text decoding can be described with the equation $y = 0.0003x + 2.5449$ with $R^2 = 0.9939$, attained using standard Excel capabilities. The equation in Big O notation is $O(n)$, just as expected for the task.
+
+Overall, the data plots in this table were straightforward and predictable. Each encoding and decoding graph for both formats produced a straight trendline with very high $R^2$ values. All of the trendlines resulted in $O(n)$, which supports the Huffman Coding Algorithm expectations.
+
+To further examine the lower input data points, let us look at them on a smaller scale graph (below).
 
 ![alt text](report_graphics/EncodingDecodingSmallData_with_equations.png)
 Fig. 06. Encoding and Decoding Data. Speed comparison with trendline and equations. Small data.   
-The equation for text to text file encoding is $y = -3E-09x^2 + 0.0002x + 0.6551$ with best obtainable $R^2 = 0.9198$ using standard Excel capabilities. Its more conventional notation is $y = -0.000000003x^2 + 0.0002x + 0.6551$, and represented as Big O, it is $O(n^2)$. Though the equation is classified as quadratic, its practical growth rate remains modest because of how small the coefficient is.   
+
+Unlike the "all data" graph, the small input data points are less predictable. They illustrate a few "jumps" along the $4000$ bytes input and along the $15,000$ bytes input. As of this time, I do not have an explanation for this deviation. My best guess is that an array needed to resize and double the space it takes up in memory. As a stretch goal, providing more samples within the same range and running the algorithm several times might provide a clearer picture. However, for the scope of this project, these deviations are not critical.
+
+Let us look at each trendline equation closer. 
+The equation for text-to-text file encoding is $y = -3E-09x^2 + 0.0002x + 0.6551$ with best obtainable $R^2 = 0.9198$ using standard Excel capabilities. Its more conventional notation is $y = -0.000000003x^2 + 0.0002x + 0.6551$, and represented as Big O, it is $O(n^2)$. Though the equation is classified as quadratic, its practical growth rate remains modest because of how small the coefficient is.   
 
 
-The equation for text to text decoding is $y = -3E-09x^2 + 0.0002x + 0.3283$ with best attainable $R² = 0.9338$ using standard Excel tools. In more conventional notation, 
+The equation for text-to-text decoding is $y = -3E-09x^2 + 0.0002x + 0.3283$ with best attainable $R² = 0.9338$ using standard Excel tools. In more conventional notation, 
 $y = -0.000000003x^2 + 0.0002x + 0.3283$, can be represented in Big O notation as $O(n^2)$. The quadratic term dominates growth here, though the very small coefficient means 
 it grows very slowly in practice.   
 
