@@ -158,7 +158,7 @@ standard libraries:
 - `<stdlib.h>` — memory management (e.g. `malloc`, `free`)
 - `<time.h>` — timing and performance measurement.
 
-I started by reading through the "Huffman Coding" section in the *Grokking Algorithms* textbook to get a basis for understanding the algorithm. In order to find an implementation, I researched on Codecademy [3] and W3Schools [6], along with several other websites. Soon it became apparent that the information is often contradictory. I turned to CLRS [2] as the authoritative source and basis for further implementation.   
+I started by reading through the "Huffman Coding" section in the *Grokking Algorithms* textbook to get a basis for understanding the algorithm. In order to find an implementation, I researched on Codecademy [3], Harvard class materials on Huffman encoding [7], and W3Schools [6] along with several other websites. Soon it became apparent that a lot of the information is often contradictory. I turned to CLRS [2] as the authoritative source and basis for further implementation.   
 [Huffman pseudo code](#huffman-pseudocode) is illustrated above in the Algorithm Analysis section.
 
 The implementation has a straightforward Node struct and a MinHeap struct in `huffman.h`. In huffman.c, there are Node functions that create a node, determine if it is a leaf node, and free the tree. It is particularly important when working in C to carefully free all allocated memory when it is no longer in use.
@@ -321,7 +321,7 @@ The `decodeString()` function traverses the Huffman Tree, following left for $0$
 In order to write to files and read from files, I created a `fileprocessor.c` file. It contains four functions: `encodeFile()`, `decodeFile()`, `encodeBinary()`, and `decodeBinary()`. The latter two were added later, after I had collected my first data runs and realized that there is something drastically wrong with my compression ratio. Instead of compressing, the files were quadrupling in size. Instead of replacing `encodeFile()` and `decodeFile()` with `encodeBinary()` and `decodeBinary()`, I made the decision to add the binary encoding and decoding as additional functions — the first reason being fear of not finishing the project on time and having nothing to show, and the second being curiosity. I wanted to see what the encoded files would look like in text, and how the text code table would be implemented.
 
 The `encodeFile()` function was the first to be implemented. The function became quite long, so I attempted to divide it into smaller, more manageable tasks, which appeared logical at first. However, integrating 
-the individual components proved unsuccessful. Consequently, I reverted to using larger functions that consolidate all the smaller steps of one rather complicated encoding and decoding process.   
+the individual components proved unsuccessful. Consequently, just as with `encodeString()` above, I reverted to using a larger function that consolidates all the smaller steps of the rather complicated encoding process.   
 Another feature that adds to the complexity of the encoding functions is that they do not load the file into the program—my intention was to make the program scalable to very large input data passed in using files. Instead, they use a two-pass approach, designed to keep the program scalable to very large input files. The function first "walks" through the file to calculate character frequencies, then "walks" through it again to encode the characters and write the resulting output to a file. The first "walk" using `fgetc()`:
 ```c
  // First pass through file: calculate character frequencies.
@@ -340,7 +340,7 @@ The second walk, using `fgetc()` and `fprintf()`:
     }
 ```
 
-The `decodeFile()` function  decodes a file that has been written in Huffman code to a .txt file. It reads the code table from the top of the file, reconstructs the codes, and then decodes the text back to its original. It sounds deceptively simple. Implementing it may be even more difficult than encoding. The hardest part is rebuilding the tree that originally produced the code.
+The `decodeFile()` function decodes a file that has been written in Huffman code to a .txt file. It reads the code table from the top of the file, reconstructs the Huffman Tree, and then decodes the text back to its original form. It follows a similar approach to `decodeString()`, but additionally handles rebuilding the tree from the code table and writing the decoded output to a file. The part where most care is needed is rebuilding the tree that originally produced the code.
 ```c
     //Rebuild Huffman Tree from the code table.
     Node *root = createNode('\0', 0);
@@ -365,7 +365,7 @@ The `decodeFile()` function  decodes a file that has been written in Huffman cod
     }
 ```
 
-The hardest part of the entire assignment for me was implementing and integrating writing to binary files and reading from them. With help from Claude and pythontutor.org/C, I was able to integrate the following bit packing and bit writing in `encodeFileBinary()`:
+The hardest part of the entire assignment for me was implementing and integrating writing to binary files and reading from them. With help from Claude and pythontutor.org/C, I was able to work out the following bit packing and bit writing in `encodeFileBinary()`:
 ```c
     // Write code table in binary
     for (int i = 0; i < 256; i++) {
@@ -395,8 +395,35 @@ The hardest part of the entire assignment for me was implementing and integratin
         }
     }
 ```
-The same is true for `decodeFileBinary()`. The function reads the binary code table, reconstructs the Huffman tree, reads the valid bit count, unpacks binary bytes, and decodes the file by walking the tree. For the sake of time and getting a complete assignment in, I turned to Claude and pythontutor.org/C for help. A particularly complicated part is understanding how to ensure that only the valid bits are read in the last byte.
+The same is true for `decodeFileBinary()`. The function reads the binary code table, reconstructs the Huffman tree, reads the valid bit count, unpacks binary bytes, and decodes the file by walking the tree. For the sake of time and getting a complete assignment in, I turned to Claude and pythontutor.org/C for help. A particularly complicated part was understanding how to pack and unpack bits, and ensuring that only the valid bits are read in the last byte.
 
+```c
+// Read packed code bits and unpack into code string
+        int bitsRead = 0;
+        int codeIndex = 0;
+        int bytesNeeded = (codeLen + 7) / 8;
+        for (int b = 0; b < bytesNeeded; b++) {
+            unsigned char codeByte;
+            fread(&codeByte, 1, 1, input);
+            for (int i = 7; i >= 0 && bitsRead < codeLen; i--) {
+                int bit = (codeByte >> i) & 1;
+                if (bit == 1) {
+                    codes[charByte][codeIndex++] = '1';
+                } else {
+                    codes[charByte][codeIndex++] = '0';
+                }
+                bitsRead++;
+            }
+        }
+        codes[charByte][codeIndex] = '\0';
+```
+And reading the "note" left by `fwrite(&byte, 1, 1, output)` in the `encodeFileBinary`:
+
+```c
+    // Read valid bits in last byte
+    unsigned char validBitsInLastByte;
+    fread(&validBitsInLastByte, 1, 1, input);
+```
 In order to measure algorithm performance, I created 'performance.c`with functions that would: 
 - `getFileSize()`get file size using `fseek()`.
 - `measureEncodeTime()` using `clock_t` to measure the time it takes to encode a file, convert result to milliseconds.

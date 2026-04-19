@@ -356,7 +356,12 @@ void decodeFileBinary(char *inputFile, char *outputFile) {
             unsigned char codeByte;
             fread(&codeByte, 1, 1, input);
             for (int i = 7; i >= 0 && bitsRead < codeLen; i--) {
-                codes[charByte][codeIndex++] = ((codeByte >> i) & 1) ? '1' : '0';
+                int bit = (codeByte >> i) & 1;
+                if (bit == 1) {
+                    codes[charByte][codeIndex++] = '1';
+                } else {
+                    codes[charByte][codeIndex++] = '0';
+                }
                 bitsRead++;
             }
         }
@@ -407,7 +412,12 @@ void decodeFileBinary(char *inputFile, char *outputFile) {
     while (hasNext) {
         byte = nextByte;
         hasNext = fread(&nextByte, 1, 1, input);
-        int bitsToProcess = hasNext ? 8 : validBitsInLastByte;
+        int bitsToProcess;
+        if (hasNext) {
+            bitsToProcess = 8;
+        } else {
+            bitsToProcess = validBitsInLastByte;
+        }
 
         for (int i = 7; i >= 8 - bitsToProcess; i--) {
             int bit = (byte >> i) & 1;
