@@ -316,13 +316,93 @@ char *encodeString(char *text) {
 ```
 My first instinct was to break it up into smaller functions, but I had trouble making it all work together. The `encodeString()` function has a similar effect to `main()` — it pulls all the relevant and previously defined functions together to facilitate a multi-step, complicated process. Additionally, the memory management process is clearer to implement when all the steps are bound together.
 
+The `decodeString()` function traverses the Huffman Tree, following left for $0$ and right for $1$ for each bit in the encoded string. When a leaf node is reached, the character stored there is written to the result, and the traversal resets back to the root to begin decoding the next character. This continues until all bits in the encoded string have been processed, at which point the result is null-character-terminated and returned.
 
-fileprocessor.c, encodeFile and decodeFile came out very long and I tried to break them up into smaller tasks, which seemed very logical at first. But once I attempted to make all the moving pieces work together, it did not. So I reverted to the bigger functions, which seemed counter intuitive, yet necessary for the process to work given how complex the process itself is.Things got confusing with freeing allocated memory and making sure that there are no memory leaks.
+In order to write to files and read from files, I created a `fileprocessor.c` file. It contains four functions: `encodeFile()`, `decodeFile()`, `encodeBinary()`, and `decodeBinary()`. The latter two were added later, after I had collected my first data runs and realized that there is something drastically wrong with my compression ratio. Instead of compressing, the files were quadrupling in size. Instead of replacing `encodeFile()` and `decodeFile()` with `encodeBinary()` and `decodeBinary()`, I made the decision to add the binary encoding and decoding as additional functions — the first reason being fear of not finishing the project on time and having nothing to show, and the second being curiosity. I wanted to see what the encoded files would look like in text, and how the text code table would be implemented.
 
-Functions that take output parameters passed in as pointers, save the
-results into them when the need for returning multiple variables arises. Initially, this function had an estimation from text to bit file size, but once I figured out how to add encoding into binary,
-it was simplified. I decided to leave it as an example of a function with pointers to output variables.
+The `encodeFile()` function was the first to be implemented. The function became quite long, so I attempted to divide it into smaller, more manageable tasks, which appeared logical at first. However, integrating 
+the individual components proved unsuccessful. Consequently, I reverted to using larger functions that consolidate all the smaller steps of one rather complicated encoding and decoding process.   
+Another feature that adds to the complexity of the encoding functions is that they do not load the file into the program—my intention was to make the program scalable to very large input data passed in using files. Instead, they use a two-pass approach, designed to keep the program scalable to very large input files. The function first "walks" through the file to calculate character frequencies, then "walks" through it again to encode the characters and write the resulting output to a file. The first "walk" using `fgetc()`:
+```c
+ // First pass through file: calculate character frequencies.
+    int count[256] = {0}; //array of 256 int int to 0, each slot==one possible ASCII char
+    int c;
+    while ((c = fgetc(input)) != EOF) {
+        count[(unsigned char)c]++; // increments for each char separately
+    }
+```
+The second walk, using `fgetc()` and `fprintf()`:
+```c
+    //Encode text and write output to file.
+    rewind(input);
+    while ((c = fgetc(input)) != EOF) {
+        fprintf(output, "%s", codes[(unsigned char)c]);
+    }
+```
 
+The `decodeFile()` function  decodes a file that has been written in Huffman code to a .txt file. It reads the code table from the top of the file, reconstructs the codes, and then decodes the text back to its original. It sounds deceptively simple. Implementing it may be even more difficult than encoding. The hardest part is rebuilding the tree that originally produced the code.
+```c
+    //Rebuild Huffman Tree from the code table.
+    Node *root = createNode('\0', 0);
+    for (int i = 0; i < 256; i++) {
+        if (codes[i][0] != '\0') {
+            Node *curr = root;
+            for (int j = 0; codes[i][j] != '\0'; j++) {
+                if (codes[i][j] == '0') {
+                    if (curr->left == NULL) {
+                        curr->left = createNode('\0', 0);
+                    }
+                    curr = curr->left;
+                } else {
+                    if (curr->right == NULL) {
+                        curr->right = createNode('\0', 0);
+                    }
+                    curr = curr->right;
+                }
+            }
+            curr->charValue = (char)i; // assign character to leaf node
+        }
+    }
+```
+
+The hardest part of the entire assignment for me was implementing and integrating writing to binary files and reading from them. With help from Claude and pythontutor.org/C, I was able to integrate the following bit packing and bit writing in `encodeFileBinary()`:
+```c
+    // Write code table in binary
+    for (int i = 0; i < 256; i++) {
+        if (count[i] > 0) {
+            unsigned char charByte = (unsigned char)i;
+            unsigned char codeLen = (unsigned char)strlen(codes[i]);
+            fwrite(&charByte, 1, 1, output);  // write character
+            fwrite(&codeLen, 1, 1, output);   // write code length
+
+            // Pack code bits into bytes and write
+            unsigned char byte = 0;
+            int bitCount = 0;
+            for (int j = 0; codes[i][j] != '\0'; j++) {
+                byte = (byte << 1) | (codes[i][j] - '0');
+                bitCount++;
+                if (bitCount == 8) {
+                    fwrite(&byte, 1, 1, output);
+                    byte = 0;
+                    bitCount = 0;
+                }
+            }
+            // Write last partial byte of code if needed
+            if (bitCount > 0) {
+                byte = byte << (8 - bitCount);
+                fwrite(&byte, 1, 1, output);
+            }
+        }
+    }
+```
+The same is true for `decodeFileBinary()`. The function reads the binary code table, reconstructs the Huffman tree, reads the valid bit count, unpacks binary bytes, and decodes the file by walking the tree. For the sake of time and getting a complete assignment in, I turned to Claude and pythontutor.org/C for help. A particularly complicated part is understanding how to ensure that only the valid bits are read in the last byte.
+
+In order to measure algorithm performance, I created 'performance.c`with functions that would: 
+- `getFileSize()`get file size using `fseek()`.
+- `measureEncodeTime()` using `clock_t` to measure the time it takes to encode a file, convert result to milliseconds.
+- `measureDecodeTime()` using `clock_t` to measure the time it takes to encode a file, convert result to milliseconds.
+- `runPerformance()`
+- `calculateCompressionMetrics()`
 ```
 /**
  * Calculates compression metrics from file sizes.
@@ -340,6 +420,12 @@ void calculateCompressionMetrics(long inputSize, long encodedTextSize, long enco
         *binaryEncodedRatio = (double)encodedBinarySize / inputSize;
     }
 ```
+void char *configFile, char *csvFile);
+Functions that take output parameters passed in as pointers, save the
+results into them when the need for returning multiple variables arises. Initially, this function had an estimation from text to bit file size, but once I figured out how to add encoding into binary,
+it was simplified. I decided to leave it as an example of a function with pointers to output variables.
+
+
 ```
 void measurePerformance(char *inputFile, char *encodedTextFile, char *decodedTextFile
     , char *encodedBinaryFile, char *decodedBinaryFile, FILE *csv)
@@ -395,6 +481,9 @@ https://www.codecademy.com/resources/docs/general/algorithm/huffman-coding
 
 [6] W3Schools. 2026. Huffman Decoding - DSA Try It Editor. Retrieved April 6, 2026, from 
 https://www.w3schools.com/dsa/trydsa.php?filename=demo_huffman_decoding
+
+[7] David G. Sullivan. 2024. *Binary Trees and Huffman Encoding*. Computer Science E-22, Harvard University. Retrieved April 8, 2026, from https://cscie22.sites.fas.harvard.edu/files/lectures/07_trees.pdf
+
 
 []John Morris. 1998. Huffman Encoding & Decoding Animation. University of Pittsburgh. Retrieved April 12, 2026 from https://people.cs.pitt.edu/~kirk/cs1501/animations/Huffman.html
 
