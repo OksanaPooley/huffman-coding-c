@@ -4,8 +4,11 @@
 # Encode: ./huffman.out encode input.txt output.txt
 # Decode: ./huffman.out decode input.txt output.txt
 # Encode String: ./huffman.out encodestring "aaabbc"
+# Encode into binary: ./huffman.out encodebinary input.txt output.bin
+# Decode from binary: ./huffman.out decodebinary input.bin output.txt
+# Process batch of files, record results in .csv: ./huffman.out performance data/batch1.txt data/performance.csv
 
-CC = gcc   # This variable is which compiler to use, we will use the variable later by $(CC)
+CC = gcc   # This variable is which compiler to use
 CFLAGS = -Wall  # this variable is command line arguments
 CFILES = src/huffman.c src/fileprocessor.c src/performance.c src/main.c # this variable is the list of files to compile - UPDATE THIS LINE with your files
 

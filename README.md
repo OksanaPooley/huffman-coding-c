@@ -158,7 +158,7 @@ standard libraries:
 - `<stdlib.h>` — memory management (e.g. `malloc`, `free`)
 - `<time.h>` — timing and performance measurement.
 
-I started by reading through the "Huffman Coding" section in the *Grokking Algorithms* textbook to get a basis for understanding the algorithm. In order to find an implementation, I researched on Codecademy [3], Harvard class materials on Huffman encoding [7], and W3Schools [6] along with several other websites. Soon it became apparent that a lot of the information is often contradictory. I turned to CLRS [2] as the authoritative source and basis for further implementation.   
+I started by reading through the "Huffman Coding" section in the *Grokking Algorithms* textbook to get a basis for understanding the algorithm. In order to find an implementation, I researched on Codecademy [3], GeeksforGeeks [8], Harvard class materials on Huffman coding [7], and W3Schools [6] along with several other websites. Soon it became apparent that a lot of the information is often contradictory. I turned to CLRS [2] as the authoritative source and basis for further implementation.   
 [Huffman pseudo code](#huffman-pseudocode) is illustrated above in the Algorithm Analysis section.
 
 The implementation has a straightforward Node struct and a MinHeap struct in `huffman.h`. In huffman.c, there are Node functions that create a node, determine if it is a leaf node, and free the tree. It is particularly important when working in C to carefully free all allocated memory when it is no longer in use.
@@ -429,8 +429,8 @@ In order to measure algorithm performance, I created 'performance.c`with functio
 - `measureEncodeTime()` using `clock_t` to measure the time it takes to encode a file, convert result to milliseconds.
 - `measureDecodeTime()` using `clock_t` to measure the time it takes to encode a file, convert result to milliseconds.
 - `runPerformance()`
-- `calculateCompressionMetrics()`
-```
+- `calculateCompressionMetrics()` calculate compression metrics using file sizes. It also takes in pointers to output parameters, which allows the results to be stored directly in the calling function's variables.
+```c
 /**
  * Calculates compression metrics from file sizes.
  * Results stored in provided output parameters (passed in
@@ -447,24 +447,12 @@ void calculateCompressionMetrics(long inputSize, long encodedTextSize, long enco
         *binaryEncodedRatio = (double)encodedBinarySize / inputSize;
     }
 ```
-void char *configFile, char *csvFile);
-Functions that take output parameters passed in as pointers, save the
-results into them when the need for returning multiple variables arises. Initially, this function had an estimation from text to bit file size, but once I figured out how to add encoding into binary,
-it was simplified. I decided to leave it as an example of a function with pointers to output variables.
+- `writeCSVRow()` writes all the results into a CSV string for output to a .csv file.   
+- `measurePerformance()` consolidates all the measurement functions in one place for easy calling.   
+- `runPerformance()` is a function that is the driver of this section of the program, called from `main.c`. It takes in a .txt file with a set of filenames to process that are arranged in the following order: `inputFile encodedTextFile decodedTextFile encodedBinaryFile decodedBinaryFile`. It also takes a .csv file as the second argument, and writes the results of processing to it, arranging the columns as follows: `filename,input_size_bytes,encoded_text_size_bytes,encoded_binary_size_bytes,text_compression_ratio,binary_compression_ratio,text_encode_time_ms,text_decode_time_ms,binary_encode_time_ms,binary_decode_time_ms`.   
 
-
-```
-void measurePerformance(char *inputFile, char *encodedTextFile, char *decodedTextFile
-    , char *encodedBinaryFile, char *decodedBinaryFile, FILE *csv)
-    ...
-    double textEncodedRatio;
-    double binaryEncodedRatio;
-    calculateCompressionMetrics(inputSize, encodedTextSize, encodedBinarySize, &textEncodedRatio, &binaryEncodedRatio);
-    ...
-```
-
-Passing in batches of files, I tried to package them as a set:
-```
+Passing in batches of files, I tried to package them in a 2D array, where each row contained the five filenames needed to process one batch:
+```c
    char *files[][5] = {
     {"data/input100bytes.txt",   "data/encode100.txt",   "data/decode100.txt",   "data/encode100.bin",   "data/decode100bin.txt"},
     {"data/input500bytes.txt",   "data/encode500.txt",   "data/decode500.txt",   "data/encode500.bin",   "data/decode500bin.txt"},
@@ -482,8 +470,19 @@ Passing in batches of files, I tried to package them as a set:
     {"data/input50000bytes.txt", "data/encode50000.txt", "data/decode50000.txt", "data/encode50000.bin", "data/decode50000bin.txt"},
 };
 ```
-This got ugly quickly. I made a mistake in the number of arguments, and files ended up being overwritten, corrupting my initial set of data input files that I had so carefully produced from using Lorem Ipsum generator[1].
-There has got to be a better way. Programmers pass in batches of file names all the time.
+This got ugly quickly. I made a mistake in the number of arguments, and files ended up being overwritten, corrupting my initial set of data input files that I had so carefully produced. I had to redo the samples using the Lorem Ipsum generator [1] again and come up with a new way to process files in batches. Saving file names to a .txt file made the most sense. It is relatively stable, can be checked and saved once correct, and avoids getting file names hardcoded into the program.
+
+`main.c` runs the program. There is a `Makefile` that helps compile everything. There are different options to compile and run. `make huffman` compiles the program. The tests are compiled separately, as they were put together as I went along and built the program. There is `make testHuffman` that tests the functionalities of `huffman.c`, `make testFileprocessor` compiles tests for `fileprocessor.c`, and `make testPerformance` compiles tests for `performance.c`.   
+Once everything is compiled, `main.c` takes the following command line arguments to run the program:   
+```c
+ ./huffman.out encode input.txt output.txt
+ ./huffman.out decode input.txt output.txt
+ ./huffman.out encodestring "aaabbc"
+ ./huffman.out encodebinary input.txt output.bin
+ ./huffman.out decodebinary input.bin output.txt
+ ./huffman.out performance data/batch1.txt data/performance.csv
+```
+
 ## Summary
 - Provide a summary of your findings
 - What did you learn?
@@ -493,7 +492,7 @@ Testing, figuring out best structures, check if my assumptions are correct
 
 ## References
 
-[1]Lorem Ipsum. lipsum.com. Retrieved April 12, 2026 from https://www.lipsum.com/
+[1] Lorem Ipsum. lipsum.com. Retrieved April 12, 2026 from https://www.lipsum.com/
 
 [2] Cormen, T. H., Leiserson, C. E., Rivest, R. L., and Stein, C. (2009).
  *Introduction to Algorithms, Third Edition* (3rd ed.). The MIT Press.
@@ -506,11 +505,11 @@ https://www.codecademy.com/resources/docs/general/algorithm/huffman-coding
 
 [5] Anisha Verma. 2025. What is Huffman Coding in DAA? Intellipaat. Retrieved April 16, 2026, from https://intellipaat.com/blog/huffman-coding/
 
-[6] W3Schools. 2026. Huffman Decoding - DSA Try It Editor. Retrieved April 6, 2026, from 
-https://www.w3schools.com/dsa/trydsa.php?filename=demo_huffman_decoding
+[6] W3Schools. 2026. Huffman Decoding - DSA Try It Editor. Retrieved April 6, 2026, from https://www.w3schools.com/dsa/trydsa.php?filename=demo_huffman_decoding
 
 [7] David G. Sullivan. 2024. *Binary Trees and Huffman Encoding*. Computer Science E-22, Harvard University. Retrieved April 8, 2026, from https://cscie22.sites.fas.harvard.edu/files/lectures/07_trees.pdf
 
+[8] GeeksforGeeks. 2026. *Huffman Coding Algorithm*. Retrieved April 6, 2026, from https://www.geeksforgeeks.org/dsa/huffman-coding-greedy-algo-3/
 
 []John Morris. 1998. Huffman Encoding & Decoding Animation. University of Pittsburgh. Retrieved April 12, 2026 from https://people.cs.pitt.edu/~kirk/cs1501/animations/Huffman.html
 
