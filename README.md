@@ -268,13 +268,53 @@ The `generateCodes()` function then recursively traverses the Huffman Tree and g
         codes[(unsigned char)root->charValue][top] = '\0'; 
     }
 ```    
-It converts the accumulated integer values of $0$ and $1$ into their character equivalents and stores them as a null-terminated string at the character's ASCII index in the codes array. This is where I may have missed my first opportunity to realize that the result must be in binary, and not a string of characters. At the time, however, I was focused on seeing the output of the encode function and making sure that it is producing encoded text correctly. 
+It converts the accumulated integer values of $0$ and $1$ into their character equivalents and stores them as a null-terminated string at the character's ASCII index in the codes array. This is where I may have missed my first opportunity to realize that the result must be in binary, and not a string of characters. At the time, however, I was focused on seeing the output of the encode function and making sure that it is producing encoded text correctly. The reason I switched to representing original characters as their ASCII indices was because the program was not working properly and I was getting empty output.
 
+Next, once all the steps are in order, the encode function was put together. It is a multistep function  that calls on other, smaller functions.
+```c
+char *encodeString(char *text) {
+    // Build min heap and calculate frequencies:
+    MinHeap *heap = createMinHeap(256);
+    calculateFrequencies(text, heap);
 
+    // Build the Huffman tree:
+    Node *root = buildHuffmanTree(heap);
 
-// Encode and decode functions:
-char *encodeString(char *text);
-char *decodeString(Node *root, char *encoded);
+    // Generate the code table:
+    char codes[256][MAX_TREE_HEIGHT];
+    int arr[MAX_TREE_HEIGHT];
+    generateCodes(root, codes, arr, 0);
+
+    // Calculate encoded string length:
+    int encodedLength = 0;
+    for (int i = 0; text[i] != '\0'; i++) {
+        encodedLength += strlen(codes[(unsigned char) text[i]]);
+    }
+
+    // Allocate memory for encoded string.
+    char *encoded = (char*)malloc(encodedLength + 1);
+    if (encoded == NULL) {
+        printf("Error: could not allocate memory for encoded string.\n");
+        freeTree(root);
+        free(heap->array);
+        free(heap);
+        return NULL;
+    }
+
+    // Build the encoded string
+    encoded[0] = '\0';
+    for (int i = 0; text[i] != '\0'; i++) {
+        strcat(encoded, codes[(unsigned char)text[i]]);
+    }
+
+    //Free the tree and the heap
+    freeTree(root);
+    free(heap->array);
+
+    return encoded;
+}
+```
+My first instinct was to break it up into smaller functions, but I had trouble making it all work together. The `encodeString()` function has a similar effect to `main()` — it pulls all the relevant and previously defined functions together to facilitate a multi-step, complicated process. Additionally, the memory management process is clearer to implement when all the steps are bound together.
 
 
 fileprocessor.c, encodeFile and decodeFile came out very long and I tried to break them up into smaller tasks, which seemed very logical at first. But once I attempted to make all the moving pieces work together, it did not. So I reverted to the bigger functions, which seemed counter intuitive, yet necessary for the process to work given how complex the process itself is.Things got confusing with freeing allocated memory and making sure that there are no memory leaks.
