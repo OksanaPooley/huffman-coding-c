@@ -104,7 +104,10 @@ Base Case $(n = 2)$: With only two characters, there are only two possible tree 
 Inductive Hypothesis: Assume that any tree created by the Huffman algorithm that contains $n-1$ leaves has minimum weighted path length.
 
 Inductive Step: Given a Huffman tree $T$ built by the Huffman algorithm with $n$ leaves, and $n>=2$, assume that $w_1 <= w_2, <= …<= w_n$ where $w_1$ to $w_n$ are the weights of the characters.
-
+Let $V$ be the parent of the characters with frequencies $w_1$ and $w_2$.
+From the lemma above, we know that the leaf nodes containing the characters with frequencies $w_1$ and $w_2$ are as deep as any other leaf nodes in tree $T$. If any other leaf nodes in the tree were deeper, we could reduce the weighted path length by swapping them with $w_1$ or $w_2$, but the lemma tells us no such deeper nodes exist.   
+Let $T^1$ be the tree identical to $T$ except that node $V$ is replaced with a leaf node $V^1$ the weight of which is $w_1 + w_2$. By the induction hypothesis, $T^1$ has minimum weighted path length. Returning the children to $V^1$ recovers $T$, which must also have minimum weighted path length.   
+Therefore, by mathematical induction, the Huffman algorithm always produces a tree with minimum weighted path length for any given set of characters.
 
 ## Empirical Analysis
 
