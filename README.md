@@ -1,14 +1,34 @@
 # Research Paper
 * Name: Oksana Pooley
 * Semester: Spring 2026
-* Topic: Huffman Coding
+* Topic: Huffman Coding Algorithm
 
-## Introduction
-- What is the algorithm/datastructure? prefix-free , variable length
-- What is the problem it solves? lossless data compression
-- Provide a brief history of the algorithm/datastructure. (make sure to cite sources)
-- Provide an introduction to the rest of the paper. 
-- 
+## Introduction   
+
+The Huffman coding algorithm is a greedy, prefix-free, variable-length data compression algorithm that achieves lossless, near-optimal compression by approaching the theoretical minimum size for encoding data. As one of the most recognized methods for statistical compression, it is widely used across various formats, including text and images.   
+The algorithm was developed by David Huffman, an MIT student, in 1951 as part of a course taught by coding pioneer Robert Fano. During the course, students were told they could be exempted from the final exam if they completed a coding challenge as part of their term paper. Unaware that the challenge was an open problem Fano had been working on himself, Huffman decided to submit the paper. After months of unsuccessful efforts and with the final exam approaching, Huffman gave up and prepared for the exam. The next morning, a sudden insight led him to realize that the paper he had discarded might be the key to solving the problem. This insight led to the creation of Huffman coding. Following the publication of his paper in the Proceedings of the Institute of Radio Engineers (the predecessor of the Proceedings of the IEEE) in 1952, Huffman coding quickly replaced the less efficient Shannon-Fano coding as the preferred method for data compression applications.   
+
+This paper examines the principles of the Huffman coding algorithm, analyzes data produced by a program implementing the algorithm, conducts empirical analysis of that data, walks through the code implementation, and discusses real-world applications.
+
+The files containing the code for this project are as follows:
+ - [huffman.h](src/huffman.h) - header file for `huffman.c`.
+ - [huffman.c](src/huffman.c) - contains the core logic for encoding and decoding.
+ - [fileprocessor.h](src/fileprocessor.h) - header file for `fileprocessor.c`.
+ - [fileprocessor.c](src/fileprocessor.c) - encodes and decodes files, writing the result to an output file.
+ - [performance.h](src/performance.h) - header file for `performance.c`.
+ - [performance.c](src/performance.c) - runs performance tests and produces results as a .csv file.
+ - [main.c](src/main.c) - entry point; runs the program.
+ - [Makefile](Makefile) - compiles the code. Detailed instructions on command line arguments are available in main.c and in the usage message printed on incorrect input.
+
+Unit tests are compiled through [Makefile](Makefile), though each file is tested separately. The unit test files are as follows:   
+
+- [huffman.c tests](tests/testHuffman.c)
+- [fileprocessor.c tests](tests/testFileprocessor.c)
+- [performance.c tests](tests/testPerformance.c)   
+  
+In addition to the unit tests, there are numerous files generated from running tests on the program.
+
+For easier navigation, the Table of Contents below has links to all sections of this paper.
 ## Table of Contents
 - [Research Paper](#research-paper)
   - [Introduction](#introduction)
@@ -516,6 +536,7 @@ https://www.intechopen.com/chapters/1205214
 
 [11] Guilford, J. D. and Nguyen, K. T. 2016. Fast Computation of Huffman Codes. Intel Developer Articles. Retrieved April 16, 2026, from https://www.intel.com/content/www/us/en/developer/articles/technical/fast-computation-of-huffman-codes.html
 
-[]John Morris. 1998. Huffman Encoding & Decoding Animation. University of Pittsburgh. Retrieved April 12, 2026 from https://people.cs.pitt.edu/~kirk/cs1501/animations/Huffman.html
+[12] Moffat, A. (2019). Huffman Coding. *ACM Computing Surveys*, 52(4), Article 85, 35 pages. https://doi.org/10.1145/3342555
 
-Moffat, A. (2019). Huffman Coding. *ACM Computing Surveys*, 52(4), Article 85, 35 pages. https://doi.org/10.1145/3342555
+[13] John Morris. 1998. Huffman Encoding & Decoding Animation. University of Pittsburgh. Retrieved April 12, 2026 from https://people.cs.pitt.edu/~kirk/cs1501/animations/Huffman.html
+
