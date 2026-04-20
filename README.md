@@ -80,8 +80,8 @@ The auxiliary space required to build the Huffman Tree is $O(n)$, where $n$ is t
 #### Proof of Correctness of the Huffman Coding Algorithm.
 
 
-The following proof of correctness has been based produced on examples presented in CLRS [2] and OpenDSA [14].    
-The Huffman coding algorithm works by assigning shorter binary codes to frequently occurring characters and longer codes to those that appear less often. The central question of the proof is whether the Huffman approach is truly optimal — and as will be shown, it is.
+The following proof of correctness has been based on examples presented in CLRS [2] and OpenDSA [14].    
+The Huffman coding algorithm works by assigning shorter binary codes to frequently occurring characters and longer codes to those that appear less often. The central question of the proof is whether the Huffman approach is truly optimal — and as will be shown, it is.   
 Huffman Coding is a greedy algorithm. It makes a greedy decision at each step to merge the two nodes (with subtrees attached to them, if any) with the least weight.    
 
 **Lemma**: For any Huffman tree containing at least two letters, the two letters with least frequency are stored in sibling nodes whose depth is at least as deep as any other leaf nodes in the tree. This means that the two letters with the least frequencies will always end up as siblings at the bottom (deepest level) of the tree.
