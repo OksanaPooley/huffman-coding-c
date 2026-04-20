@@ -34,6 +34,7 @@ For easier navigation, the Table of Contents below has links to all sections of 
 - [Introduction](#introduction)
 - [Table of Contents](#table-of-contents)
 - [Algorithm Analysis](#algorithm-analysis)
+    - [Proof of Correctness of the Huffman Coding Algorithm.](#proof-of-correctness-of-the-huffman-coding-algorithm)
 - [Empirical Analysis](#empirical-analysis)
 - [Application](#application)
 - [Implementation](#implementation)
@@ -74,7 +75,28 @@ return Extract-Min(Q)   // the root of the Huffman tree and the tree with it.
 The time complexity of the Huffman Algorithm is $O(n \log n)$ [2]. Constructing the Huffman Tree using a minimum priority queue to merge nodes results in a time complexity of $O(n \log n)$, where $n$ is the number of unique characters in the input. Each of the $n-1$ merge operations requires an extract-the-miminum-node call, which runs in $O(\log n)$ on a binary min-heap. The minimum priority queue is structured as a binary tree, which accounts for the $O(\log n)$ time complexity.   
 Once the Huffman Tree is constructed, encoding a message requires traversing the tree to determine the code for each character. This process has a time complexity of $O(n)$, where $n$ is the number of characters in the input text.   
 Decoding a Huffman-encoded message has the time complexity of $O(n)$, where $n$ is the number of bits in the encoded message. The process involves traversing the Huffman Tree once for each bit, following the left or right branch based on whether the bit is a $0$ or a $1$, until a leaf node is reached and the character is decoded.   
-The auxiliary space required to build the Huffman Tree is $O(n)$, where $n$ is the number of unique characters in the input data. This space is allocated for storing the tree's nodes and the minimum-priority queue used in the building and merging processes. The auxiliary space for decoding is $O(n)$, as the Huffman tree must remain in memory throughout the decoding process. The decoded output requires $O(m)$ space, where $m$ is the input data length[5].
+The auxiliary space required to build the Huffman Tree is $O(n)$, where $n$ is the number of unique characters in the input data. This space is allocated for storing the tree's nodes and the minimum-priority queue used in the building and merging processes. The auxiliary space for decoding is $O(n)$, as the Huffman tree must remain in memory throughout the decoding process. The decoded output requires $O(m)$ space, where $m$ is the input data length[5].   
+
+#### Proof of Correctness of the Huffman Coding Algorithm.
+
+
+The following proof of correctness has been based produced on examples presented in CLRS [2] and OpenDSA [14].    
+The Huffman coding algorithm works by assigning shorter binary codes to frequently occurring characters and longer codes to those that appear less often. The central question of the proof is whether the Huffman approach is truly optimal — and as will be shown, it is.
+Huffman Coding is a greedy algorithm. It makes a greedy decision at each step to merge the two nodes (with subtrees attached to them, if any) with the least weight.    
+
+**Lemma**: For any Huffman tree containing at least two letters, the two letters with least frequency are stored in sibling nodes whose depth is at least as deep as any other leaf nodes in the tree. This means that the two letters with the least frequencies will always end up as siblings at the bottom (deepest level) of the tree.
+
+**Proof:**   
+Let us assume two characters with the least frequency and call them $x$ and $z$. They must be siblings, because the algorithm selects them in the first step of the construction process as the two nodes with the lowest frequency are picked first and merges together in the first step.    
+In order to prove that $x$ and $z$ are the deepest nodes, let us assume the opposite and prove it by contradiction.   
+
+Assume the opposite—$x$ and $z$ are not the deepest nodes in the tree. That means somewhere else in the tree, there exists a leaf node $y$ that is deeper than $x$ and $z$.   
+If $y$ is deeper than $x$ and $z$, then $y$'s parent (let us call it $U$) must have been chosen by the algorithm after the parent of $x$ and $z$ (call it $V$). For $U$ to be built after $V$, $U$'s children must have had smaller weights than $V$ at the time of selection — meaning $V$'s weight must be greater than $y$'s weight.   
+We know that $V$'s weight is the sum of the frequencies of the two least frequent characters in the entire tree, $x$ and $z$. It is not possible for any other node to have a smaller weight than this, because $x$ and $z$, were the smallest to begin with.   
+This contradicts our assumption that U was built after V, since V already has the minimum possible weight. Our assumption was wrong, $x$ and $z$ must in fact be among the deepest nodes in the tree.   
+
+
+
 
 ## Empirical Analysis
 
@@ -89,7 +111,8 @@ The last four columns contain timing data (in milliseconds) on how long it takes
 ![alt text](report_graphics/02.compchart_txtvsbin_filesize.png)   
 Fig. 02. Comparison chart of the sizes of Huffman encoded files: saved as a string of $1$'s and 
 $0$'s in a .txt file (blue), saved as a binary encoded file (orange), and the 
-original .txt file before encoding (red) for reference.
+original .txt file before encoding (red) for reference.   
+
 
 ![alt text](report_graphics/03.compression_ratio_txtvsbin_compchart.png)   
 Fig. 03. Comparison chart of the compression ratios of Huffman encoded files.    
@@ -157,7 +180,7 @@ For the text-to-text encoding, the equation is $y = 5E-05x^{1.137}$ with $R^2 = 
 
 For the text-to-text decoding, the equation is $y = 4E-05x^{1.1654}$ with $R^2 = 0.9733$ obtained using standard Excel tools. The equation can be rewritten as $y = 0.00004x^{1.1654}$. As Big O, it can be written as $O(n^{1.1654})$, which is a fractional exponent that indicates growth slightly faster than the linear $O(n)$.
     
-Overall, the pattern of fractional exponents is very clear. My theory is that the fractional exponents are the result of using arrays to construct the priority queue when implementing the min-heap and building the Huffman Tree. It is consistent with the expected $O(n \log n)$ complexity of Huffman encoding. With large data, this overhead adds up and becomes visible.
+Overall, the pattern of fractional exponents is very clear. My theory is that the fractional exponents are the result of using arrays to construct the priority queue when implementing the min-heap and building the Huffman Tree. It is consistent with the expected $O(n\ \log n)$ complexity of Huffman encoding. With large data, this overhead adds up and becomes visible.
 
 To conclude the empirical analysis, we observed the following patterns in data behavior. "Small data" has the most inconsistencies and vulnerabilities to overhead and system noise. Its observed growth rate is quadratic and even exponential in one case. This data sample requires further and more detailed study, which, given the time constraints of this project, is set as a stretch goal. The sample with "all data" gives straight $O(n)$ linear behavior across the board, confirmed by very high $R^2$ values. The "large data" has slightly fractional exponents in three out of four cases, which, without the distraction of the small files, strongly suggests $O(n\ \log n)$ behavior, demonstrating the algorithm's scalability.
 
@@ -543,3 +566,4 @@ https://www.intechopen.com/chapters/1205214
 
 [13] John Morris. 1998. Huffman Encoding & Decoding Animation. University of Pittsburgh. Retrieved April 12, 2026 from https://people.cs.pitt.edu/~kirk/cs1501/animations/Huffman.html
 
+[14] OpenDSA Project Contributors. 2026. Proof of Optimality for Huffman Coding. In CS3 Data Structures & Algorithms, Chapter 7. OpenDSA, Virginia Tech. Retrieved from https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/HuffProof.html
