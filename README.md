@@ -95,7 +95,15 @@ If $y$ is deeper than $x$ and $z$, then $y$'s parent (let us call it $U$) must h
 We know that $V$'s weight is the sum of the frequencies of the two least frequent characters in the entire tree, $x$ and $z$. It is not possible for any other node to have a smaller weight than this, because $x$ and $z$, were the smallest to begin with.   
 This contradicts our assumption that U was built after V, since V already has the minimum possible weight. Our assumption was wrong, $x$ and $z$ must in fact be among the deepest nodes in the tree.   
 
+**Theorem:** The Huffman algorithm always builds the tree with the minimum possible weighted path length for a given set of characters.    
 
+**Proof:** The proof is by induction on $n$ , the number of characters.
+
+Base Case $(n = 2)$: With only two characters, there are only two possible tree shapes, each with identical weighted path lengths for the two leaves, so the Huffman tree trivially achieves the minimum weighted path length.   
+
+Inductive Hypothesis: Assume that any tree created by the Huffman algorithm that contains $n-1$ leaves has minimum weighted path length.
+
+Inductive Step: Given a Huffman tree $T$ built by the Huffman algorithm with $n$ leaves, and $n>=2$, assume that $w_1 <= w_2, <= …<= w_n$ where $w_1$ to $w_n$ are the weights of the characters.
 
 
 ## Empirical Analysis
