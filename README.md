@@ -91,23 +91,23 @@ Let us assume two characters with the least frequency and call them $x$ and $z$.
 In order to prove that $x$ and $z$ are the deepest nodes, let us assume the opposite and prove it by contradiction.   
 
 Assume the opposite—$x$ and $z$ are not the deepest nodes in the tree. That means somewhere else in the tree, there exists a leaf node $y$ that is deeper than $x$ and $z$.   
-If $y$ is deeper than $x$ and $z$, then $y$'s parent (let us call it $U$) must have been chosen by the algorithm after the parent of $x$ and $z$ (call it $V$). For $U$ to be built after $V$, $U$'s children must have had smaller weights than $V$ at the time of selection — meaning $V$'s weight must be greater than $y$'s weight.   
-We know that $V$'s weight is the sum of the frequencies of the two least frequent characters in the entire tree, $x$ and $z$. It is not possible for any other node to have a smaller weight than this, because $x$ and $z$, were the smallest to begin with.   
-This contradicts our assumption that U was built after V, since V already has the minimum possible weight. Our assumption was wrong, $x$ and $z$ must in fact be among the deepest nodes in the tree.   
+If $y$ is deeper than $x$ and $z$, then $y$'s parent (let us call it $U$) must have been chosen by the algorithm after the parent of $x$ and $z$ (call it $V$). For $U$ to be built after $V$, $U$'s children must have had smaller frequencies than $V$ at the time of selection — meaning $V$'s frequency must be greater than $y$'s weight.   
+We know that $V$'s frequency is the sum of the frequencies of the two least frequent characters in the entire tree, $x$ and $z$. It is not possible for any other node to have a smaller frequency than this, because $x$ and $z$, were the least frequent to begin with.   
+This contradicts our assumption that U was built after V, since V already has the minimum possible frequency. Our assumption was wrong, $x$ and $z$ must in fact be among the deepest nodes in the tree.   
 
-**Theorem:** The Huffman algorithm always builds the tree with the minimum possible weighted path length for a given set of characters.    
+**Theorem:** The Huffman algorithm always produces a tree that minimizes the total encoding cost for any given set of character frequencies.    
 
-**Proof:** The proof is by induction on $n$ , the number of characters.
+**Proof:** The proof is by induction on $n$, the number of characters.
 
-Base Case $(n = 2)$: With only two characters, there are only two possible tree shapes, each with identical weighted path lengths for the two leaves, so the Huffman tree trivially achieves the minimum weighted path length.   
+Base Case $(n = 2)$: With only two characters, there are only two possible tree shapes, each with identical total encoding costs for the two character frequencies, so the Huffman tree trivially achieves the minimum.   
 
-Inductive Hypothesis: Assume that any tree created by the Huffman algorithm that contains $n-1$ leaves has minimum weighted path length.
+Inductive Hypothesis: Assume that for any set of $n-1$ characters, the Huffman algorithm produces a tree that minimizes the total encoding cost with respect to their frequencies.
 
-Inductive Step: Given a Huffman tree $T$ built by the Huffman algorithm with $n$ leaves, and $n>=2$, assume that $w_1 <= w_2, <= …<= w_n$ where $w_1$ to $w_n$ are the weights of the characters.
-Let $V$ be the parent of the characters with frequencies $w_1$ and $w_2$.
-From the lemma above, we know that the leaf nodes containing the characters with frequencies $w_1$ and $w_2$ are as deep as any other leaf nodes in tree $T$. If any other leaf nodes in the tree were deeper, we could reduce the weighted path length by swapping them with $w_1$ or $w_2$, but the lemma tells us no such deeper nodes exist.   
-Let $T^1$ be the tree identical to $T$ except that node $V$ is replaced with a leaf node $V^1$ the weight of which is $w_1 + w_2$. By the induction hypothesis, $T^1$ has minimum weighted path length. Returning the children to $V^1$ recovers $T$, which must also have minimum weighted path length.   
-Therefore, by mathematical induction, the Huffman algorithm always produces a tree with minimum weighted path length for any given set of characters.
+Inductive Step: Given a Huffman tree $T$ built by the Huffman algorithm with $n$ leaves, and $n>=2$, assume that $f_1 <= f_2 <= …<= f_n$ where $f_1$ to $f_n$ are the frequencies of the characters.
+Let $V$ be the parent of the characters with frequencies $f_1$ and $f_2$.
+From the lemma above, we know that the characters with frequencies $f_1$ and $f_2$ are as deep as any other leaf nodes in tree $T$. If any other leaf nodes in the tree were deeper, we could reduce the total encoding cost by swapping them with $f_1$ or $f_2$, but the lemma tells us no such deeper nodes exist.   
+Let $T^1$ be the tree identical to $T$ except that node $V$ is replaced with a leaf node $V^1$ the weight of which is $f_1 + f_2$. By the induction hypothesis, $T^1$ minimizes the total encoding cost for its $n-1$ characters. Returning the children to $V^1$ recovers $T$, which must also minimize the total encoding cost for all character frequencies.   
+Therefore, by mathematical induction, the Huffman algorithm always produces a tree that minimizes the total encoding cost for any given set of characters.
 
 ## Empirical Analysis
 
