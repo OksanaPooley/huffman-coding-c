@@ -27,7 +27,7 @@ Unit tests are compiled through [Makefile](Makefile), though each file is tested
 - [fileprocessor.c tests](tests/testFileprocessor.c)
 - [performance.c tests](tests/testPerformance.c)   
   
-In addition to the unit tests, there are numerous files generated from running tests on the program.
+In addition to the unit tests, there are numerous files generated from running tests on the program in both tests folder and data folder.
 
 For easier navigation, the Table of Contents below has links to all sections of this paper.
 ## Table of Contents
@@ -549,6 +549,7 @@ In case the command line input is incorrect, a help usage message prints out wit
 ## Summary
 Upon running the program and analyzing the data, I can conclude that Huffman coding algorithm produces compression when implemented properly. The best text-to-binary compression ratio obtained was $0.54$. Text-to-text enconding produces an effect of multiplication that averages around $4.3$. The encoding and decoding times were fastest for text-to-binary and binary-to-text operations. It is also clear that data varies based on the size of the files. The smaller batch was vulnerable to system noise and other inconsistencies. It showed a strong effect of coding overhead, even in the most efficient text-to-binary operation. The large data batch was very consistent in its trendline, showed a fractional exponent, which can be evidence of a $O(n\ \log n)$, just as was expected from the algorithm. The "all data" batch produced a solid $O(n)$ result.   
 The project was an extensive learning experience. It was a strong reminder to pay attention to the important details of the project and flip the logic switch on. After all, why would there be a need to encode something in binary string text when it only increases the number of characters? It is an embarassing error, but I will remember the lesson for a long time.
+Furthermore, I learned a great deal about code implementation, functions that use pointer parameters to return output, processing batches of files, and how data compression works.
 
 ## LLM Use Disclosure 
 - Grammarly - text proofreading and editing, rephrasing.
