@@ -88,17 +88,19 @@ Huffman Coding is a greedy algorithm. It makes a greedy decision at each step to
 
 **Proof:**   
 Let us assume two characters with the least frequency and call them $x$ and $z$. They must be siblings, because the algorithm selects them in the first step of the construction process as the two nodes with the lowest frequency are picked first and merges together in the first step.    
+
 In order to prove that $x$ and $z$ are the deepest nodes, let us assume the opposite and prove it by contradiction.   
 
 Assume the opposite—$x$ and $z$ are not the deepest nodes in the tree. That means somewhere else in the tree, there exists a leaf node $y$ that is deeper than $x$ and $z$.   
 If $y$ is deeper than $x$ and $z$, then $y$'s parent (let us call it $U$) must have been chosen by the algorithm after the parent of $x$ and $z$ (call it $V$). For $U$ to be built after $V$, $U$'s children must have had smaller frequencies than $V$ at the time of selection — meaning $V$'s frequency must be greater than $y$'s frequency.   
 We know that $V$'s frequency is the sum of the frequencies of the two least frequent characters in the entire tree, $x$ and $z$. It is not possible for any other node to have a smaller frequency than this, because $x$ and $z$, were the least frequent to begin with.   
-This contradicts our assumption that U was built after V, since V already has the minimum possible frequency. Our assumption was wrong, $x$ and $z$ must in fact be among the deepest nodes in the tree.   
+This contradicts our assumption that $U$ was built after $V$, since $V$ already has the minimum possible frequency. Our assumption was wrong, $x$ and $z$ must in fact be among the deepest nodes in the tree.   
 
 The total encoding cost of a Huffman tree is defined as:
 
 $$\text{Total Encoding Cost} = \sum_{i=1}^{n} f_i \times d_i$$   
 where $f_i$ is the frequency of character $i$ and $d_i$ is its depth in the tree.   
+
 In finding the optimal tree structure, it is our understanding that the total encoding cost will be minimized.
 
 
@@ -107,11 +109,11 @@ In finding the optimal tree structure, it is our understanding that the total en
 
 **Proof:** The proof is by induction on $n$, the number of characters.
 
-Base Case $(n = 2)$: With only two characters, there are only two possible tree shapes, each with identical total encoding costs for the two character frequencies, so the Huffman tree trivially achieves the minimum.   
+**Base Case $(n = 2)$:** With only two characters, there are only two possible tree shapes, each with identical total encoding costs for the two character frequencies, so the Huffman tree trivially achieves the minimum.   
 
-Inductive Hypothesis: Assume that for any set of $n-1$ characters, the Huffman algorithm produces a tree that minimizes the total encoding cost with respect to their frequencies.
+**Inductive Hypothesis:** Assume that for any set of $n-1$ characters, the Huffman algorithm produces a tree that minimizes the total encoding cost with respect to their frequencies.
 
-Inductive Step: Given a Huffman tree $T$ built by the Huffman algorithm with $n$ leaves, and $n>=2$, assume that $f_1 <= f_2 <= …<= f_n$ where $f_1$ to $f_n$ are the frequencies of the characters.
+**Inductive Step:** Given a Huffman tree $T$ built by the Huffman algorithm with $n$ leaves, and $n>=2$, assume that $f_1 <= f_2 <= …<= f_n$ where $f_1$ to $f_n$ are the frequencies of the characters.
 Let $V$ be the parent of the characters with frequencies $f_1$ and $f_2$.
 From the lemma above, we know that the characters with frequencies $f_1$ and $f_2$ are as deep as any other leaf nodes in tree $T$. If any other leaf nodes in the tree were deeper, we could reduce the total encoding cost by swapping them with $f_1$ or $f_2$, but the lemma tells us no such deeper nodes exist.   
 Let $T^1$ be the tree identical to $T$ except that node $V$ is replaced with a leaf node $V^1$ the weight of which is $f_1 + f_2$. By the induction hypothesis, $T^1$ minimizes the total encoding cost for its $n-1$ characters. Returning the children to $V^1$ recovers $T$, which must also minimize the total encoding cost for all character frequencies.   
