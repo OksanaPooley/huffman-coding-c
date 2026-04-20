@@ -91,11 +91,19 @@ Let us assume two characters with the least frequency and call them $x$ and $z$.
 In order to prove that $x$ and $z$ are the deepest nodes, let us assume the opposite and prove it by contradiction.   
 
 Assume the opposite—$x$ and $z$ are not the deepest nodes in the tree. That means somewhere else in the tree, there exists a leaf node $y$ that is deeper than $x$ and $z$.   
-If $y$ is deeper than $x$ and $z$, then $y$'s parent (let us call it $U$) must have been chosen by the algorithm after the parent of $x$ and $z$ (call it $V$). For $U$ to be built after $V$, $U$'s children must have had smaller frequencies than $V$ at the time of selection — meaning $V$'s frequency must be greater than $y$'s weight.   
+If $y$ is deeper than $x$ and $z$, then $y$'s parent (let us call it $U$) must have been chosen by the algorithm after the parent of $x$ and $z$ (call it $V$). For $U$ to be built after $V$, $U$'s children must have had smaller frequencies than $V$ at the time of selection — meaning $V$'s frequency must be greater than $y$'s frequency.   
 We know that $V$'s frequency is the sum of the frequencies of the two least frequent characters in the entire tree, $x$ and $z$. It is not possible for any other node to have a smaller frequency than this, because $x$ and $z$, were the least frequent to begin with.   
 This contradicts our assumption that U was built after V, since V already has the minimum possible frequency. Our assumption was wrong, $x$ and $z$ must in fact be among the deepest nodes in the tree.   
 
+The total encoding cost of a Huffman tree is defined as:
+
+$$\text{Total Encoding Cost} = \sum_{i=1}^{n} f_i \times d_i$$   
+where $f_i$ is the frequency of character $i$ and $d_i$ is its depth in the tree.   
+In finding the optimal tree structure, it is our understanding that the total encoding cost will be minimized.
+
+
 **Theorem:** The Huffman algorithm always produces a tree that minimizes the total encoding cost for any given set of character frequencies.    
+
 
 **Proof:** The proof is by induction on $n$, the number of characters.
 
