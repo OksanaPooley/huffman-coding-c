@@ -8,6 +8,7 @@
 - What is the problem it solves? lossless data compression
 - Provide a brief history of the algorithm/datastructure. (make sure to cite sources)
 - Provide an introduction to the rest of the paper. 
+- 
 ## Table of Contents
 - [Research Paper](#research-paper)
   - [Introduction](#introduction)
@@ -141,24 +142,21 @@ Overall, the pattern of fractional exponents is very clear. My theory is that th
 To conclude the empirical analysis, we observed the following patterns in data behavior. "Small data" has the most inconsistencies and vulnerabilities to overhead and system noise. Its observed growth rate is quadratic and even exponential in one case. This data sample requires further and more detailed study, which, given the time constraints of this project, is set as a stretch goal. The sample with "all data" gives straight $O(n)$ linear behavior across the board, confirmed by very high $R^2$ values. The "large data" has slightly fractional exponents in three out of four cases, which, without the distraction of the small files, strongly suggests $O(n\ \log n)$ behavior, demonstrating the algorithm's scalability.
 
 ## Application
-- What is the algorithm/datastructure used for?
-- Provide specific examples
-- Why is it useful / used in that field area?
-- Make sure to provide sources for your information.
 
+Huffman coding is a lossless data compression algorithm that is widely used in data transmission, file compression, and multimedia standards. Its ability to reduce file sizes without any loss of information makes it particularly valuable in applications where data integrity is critical. It works by assigning variable-length codes to input characters based on their frequencies, using a greedy approach to ensure the most frequent characters receive the shortest codes. These codes are prefix-free, meaning no code is ever the prefix of another, which eliminates ambiguity during decoding and allows characters to be decoded instantaneously — as soon as the final bit of a codeword is read from the compressed stream [8].   
+The algorithm generates output that closely approximates the zeroth-order empirical entropy — the theoretical minimum size for encoding data based solely on character frequencies, without considering inter-character patterns — making it nearly optimal for data compression [4]. Huffman coding is perhaps the most well-known method for statistical compression. It has long served as the go-to example for teaching how compression algorithms work, and is a key concept in computer science education.   
+The Huffman coding algorithm is highly efficient for compressing text and images; it forms the backbone of compression formats like Joint Photographic Experts Group (JPEG) and portable network graphics (PNG), because of its optimal variable-length encoding based on a tree structure [9]. Before an image can be coded using the Huffman algorithm, it is transformed using the Discrete Cosine Transform (DCT) and quantized. DCT is a mathematical transformation that converts image data from the spatial domain (pixel values) into the frequency domain (how quickly pixel values change across the image). The resulting coefficients are prepared for entropy coding, which is where Huffman coding comes in. JPEG requires one or more sets of Huffman code tables, which must be specified by the application. These tables can be predefined or generated specifically for an image. The same tables are needed for both encoding and decoding. Each symbol is assigned a variable-length code (VLC) from the Huffman table. The length of the code depends on the frequency of the symbol: more frequent symbols get shorter codes. The decoder uses the same Huffman tables to reconstruct the original sequence of symbols, and thus the quantized DCT coefficients [10].
+Huffman coding is used in combination with the LZ77 algorithm in the DEFLATE compression algorithm, widely applied in formats and tools such as ZIP, gzip, and PNG [11].
 
 ## Implementation
 
-- What were the challenges you faced?
-- Provide key points of the algorithm/datastructure implementation, discuss the code.
-To implement the Huffman Coding Algorithm, I used C with the following 
-standard libraries:
+To implement the Huffman Coding Algorithm, I used C with the following standard libraries:   
 - `<string.h>` — string manipulation (e.g. `strlen`, `strcpy`)
 - `<stdio.h>` — standard input/output (e.g. `printf`, `fopen`)
 - `<stdlib.h>` — memory management (e.g. `malloc`, `free`)
 - `<time.h>` — timing and performance measurement.
 
-I started by reading through the "Huffman Coding" section in the *Grokking Algorithms* textbook to get a basis for understanding the algorithm. In order to find an implementation, I researched on Codecademy [3], GeeksforGeeks [8], Harvard class materials on Huffman coding [7], and W3Schools [6] along with several other websites. Soon it became apparent that a lot of the information is often contradictory. I turned to CLRS [2] as the authoritative source and basis for further implementation.   
+I started by reading through the "Huffman Coding" section in the *Grokking Algorithms* textbook to get a basis for understanding the algorithm. In order to find an implementation, I researched on Codecademy [3], GeeksforGeeks [8], Harvard class materials on Huffman coding [7], and W3Schools [6] along with several other websites. Soon it became apparent that a lot of the information is often contradictory. I turned to CLRS [2] as the authoritative source and basis for implementation.   
 [Huffman pseudo code](#huffman-pseudocode) is illustrated above in the Algorithm Analysis section.
 
 The implementation has a straightforward Node struct and a MinHeap struct in `huffman.h`. In huffman.c, there are Node functions that create a node, determine if it is a leaf node, and free the tree. It is particularly important when working in C to carefully free all allocated memory when it is no longer in use.
@@ -482,7 +480,7 @@ Once everything is compiled, `main.c` takes the following command line arguments
  ./huffman.out decodebinary input.bin output.txt
  ./huffman.out performance data/batch1.txt data/performance.csv
 ```
-
+In case the command line input is incorrect, a help usage message prints out with a reminder the same as the text above.
 ## Summary
 - Provide a summary of your findings
 - What did you learn?
@@ -510,6 +508,13 @@ https://www.codecademy.com/resources/docs/general/algorithm/huffman-coding
 [7] David G. Sullivan. 2024. *Binary Trees and Huffman Encoding*. Computer Science E-22, Harvard University. Retrieved April 8, 2026, from https://cscie22.sites.fas.harvard.edu/files/lectures/07_trees.pdf
 
 [8] GeeksforGeeks. 2026. *Huffman Coding Algorithm*. Retrieved April 6, 2026, from https://www.geeksforgeeks.org/dsa/huffman-coding-greedy-algo-3/
+
+[9] Z. Luo et al. 2024. *The Best and Most Efficient Video Compression Methods*. IntechOpen. Retrieved from 
+https://www.intechopen.com/chapters/1205214
+
+[10] Gregory K. Wallace. 1992. The JPEG Still Picture Compression Standard. *IEEE Transactions on Consumer Electronics* 38, 1 (February 1992). Retrieved from https://www.ijg.org/files/Wallace.JPEG.pdf
+
+[11] Guilford, J. D. and Nguyen, K. T. 2016. Fast Computation of Huffman Codes. Intel Developer Articles. Retrieved April 16, 2026, from https://www.intel.com/content/www/us/en/developer/articles/technical/fast-computation-of-huffman-codes.html
 
 []John Morris. 1998. Huffman Encoding & Decoding Animation. University of Pittsburgh. Retrieved April 12, 2026 from https://people.cs.pitt.edu/~kirk/cs1501/animations/Huffman.html
 
