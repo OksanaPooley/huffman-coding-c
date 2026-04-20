@@ -1,3 +1,4 @@
+<!-- omit in toc -->
 # Research Paper
 * Name: Oksana Pooley
 * Semester: Spring 2026
@@ -30,16 +31,15 @@ In addition to the unit tests, there are numerous files generated from running t
 
 For easier navigation, the Table of Contents below has links to all sections of this paper.
 ## Table of Contents
-- [Research Paper](#research-paper)
-  - [Introduction](#introduction)
-  - [Table of Contents](#table-of-contents)
-  - [Algorithm Analysis](#algorithm-analysis)
-  - [Empirical Analysis](#empirical-analysis)
-  - [Application](#application)
-  - [Implementation](#implementation)
-  - [Summary](#summary)
-  - [LLM Use Disclosure](#llm-use-disclosure)
-  - [References](#references)
+- [Introduction](#introduction)
+- [Table of Contents](#table-of-contents)
+- [Algorithm Analysis](#algorithm-analysis)
+- [Empirical Analysis](#empirical-analysis)
+- [Application](#application)
+- [Implementation](#implementation)
+- [Summary](#summary)
+- [LLM Use Disclosure](#llm-use-disclosure)
+- [References](#references)
 
 ## Algorithm Analysis
 
@@ -501,12 +501,15 @@ Once everything is compiled, `main.c` takes the following command line arguments
  ./huffman.out performance data/batch1.txt data/performance.csv
 ```
 In case the command line input is incorrect, a help usage message prints out with a reminder the same as the text above.
+
 ## Summary
-- Provide a summary of your findings
-- What did you learn?
+Upon running the program and analyzing the data, I can conclude that Huffman coding algorithm produces compression when implemented properly. The best text-to-binary compression ratio obtained was $0.54$. Text-to-text enconding produces an effect of multiplication that averages around $4.3$. The encoding and decoding times were fastest for text-to-binary and binary-to-text operations. It is also clear that data varies based on the size of the files. The smaller batch was vulnerable to system noise and other inconsistencies. It showed a strong effect of coding overhead, even in the most efficient text-to-binary operation. The large data batch was very consistent in its trendline, showed a fractional exponent, which can be evidence of a $O(n\ \log n)$, just as was expected from the algorithm. The "all data" batch produced a solid $O(n)$ result.   
+The project was an extensive learning experience. It was a strong reminder to pay attention to the important details of the project and flip the logic switch on. After all, why would there be a need to encode something in binary string text when it only increases the number of characters? It is an embarassing error, but I will remember the lesson for a long time.
 
 ## LLM Use Disclosure 
-Testing, figuring out best structures, check if my assumptions are correct
+- Grammarly - text proofreading and editing, rephrasing.
+- pythontutor.com/C - help with binary file reading and writing, checking grammar, debugging, explanations of constructs.
+- Claude AI - help with binary file reading and writing, help with unit test ideas and implementation (encoding, decoding, binary). Debugging assistance, error explanation, finding typos, batch file checking for consistency.
 
 ## References
 
