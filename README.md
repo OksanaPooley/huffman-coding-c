@@ -1,7 +1,7 @@
 
 # Huffman Coding in C
 
-A from-scratch implementation of the Huffman coding algorithm in C, with a custom bit-packed binary file format, a benchmarking harness, and an accompanying research paper covering a proof of optimality and an empirical analysis of performance.
+A from-scratch implementation of the Huffman coding algorithm in C with a custom bit-packed binary file format, a benchmarking harness, and an accompanying research paper covering a proof of optimality and an empirical analysis of performance.
 
 On English-like text, binary encoding shrinks files to **about 54% of their original size**, and every file decodes back to a byte-for-byte match with the original.
 
