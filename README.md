@@ -1,591 +1,133 @@
-<!-- omit in toc -->
-# Research Paper
-* Name: Oksana Pooley
-* Semester: Spring 2026
-* Topic: Huffman Coding Algorithm
 
-## Introduction   
+# Huffman Coding in C
 
-The Huffman coding algorithm is a greedy, prefix-free, variable-length data compression algorithm that achieves lossless, near-optimal compression by approaching the theoretical minimum size for encoding data. As one of the most recognized methods for statistical compression, it is widely used across various formats, including text and images.   
-The algorithm was developed by David Huffman, an MIT student, in 1951 as part of a course taught by coding pioneer Robert Fano. During the course, students were told they could be exempted from the final exam if they completed a coding challenge as part of their term paper. Unaware that the challenge was an open problem Fano had been working on himself, Huffman decided to submit the paper. After months of unsuccessful efforts and with the final exam approaching, Huffman gave up and prepared for the exam. The next morning, a sudden insight led him to realize that the paper he had discarded might be the key to solving the problem. This insight led to the creation of Huffman coding. Following the publication of his paper in the Proceedings of the Institute of Radio Engineers (the predecessor of the Proceedings of the IEEE) in 1952, Huffman coding quickly replaced the less efficient Shannon-Fano coding as the preferred method for data compression applications.   
+A from-scratch implementation of the Huffman coding algorithm in C, with a custom bit-packed binary file format, a benchmarking harness, and an accompanying research paper covering a proof of optimality and an empirical analysis of performance.
 
-This paper examines the principles of the Huffman coding algorithm, analyzes data produced by a program implementing the algorithm, conducts empirical analysis of that data, walks through the code implementation, and discusses real-world applications.
+On English-like text, binary encoding shrinks files to **about 54% of their original size**, and every file decodes back to a byte-for-byte match with the original.
 
-The files containing the code for this project are as follows:
- - [huffman.h](src/huffman.h) - header file for `huffman.c`.
- - [huffman.c](src/huffman.c) - contains the core logic for encoding and decoding.
- - [fileprocessor.h](src/fileprocessor.h) - header file for `fileprocessor.c`.
- - [fileprocessor.c](src/fileprocessor.c) - encodes and decodes files, writing the result to an output file.
- - [performance.h](src/performance.h) - header file for `performance.c`.
- - [performance.c](src/performance.c) - runs performance tests and produces results as a .csv file.
- - [main.c](src/main.c) - entry point; runs the program.
- - [Makefile](Makefile) - compiles the code. Detailed instructions on command line arguments are available in main.c and in the usage message printed on incorrect input.
+📄 **[Read the full research paper →](research_paper.md)**
+---
 
-Unit tests are compiled through [Makefile](Makefile), though each file is tested separately. The unit test files are as follows:   
+## Features
 
-- [huffman.c tests](tests/testHuffman.c)
-- [fileprocessor.c tests](tests/testFileprocessor.c)
-- [performance.c tests](tests/testPerformance.c)   
-  
-In addition to the unit tests, there are numerous files generated from running tests on the program in both tests folder and data folder.
+- **Huffman tree construction** using a hand-written binary min-heap priority queue, following the CLRS algorithm
+- **Binary compression** with a compact, self-describing `.bin` format (code table + bit-packed data)
+- **Human-readable encoding** that writes codes as `0`/`1` text, useful for inspecting and debugging the output
+- **Two-pass file processing**: frequencies are counted on the first pass and data is encoded on the second, so the input is never fully loaded into memory
+- **Performance harness** that runs batches of files and records sizes, compression ratios, and encode/decode times to CSV
+- **Unit tests** for the core algorithm, file I/O, and performance modules
 
-For easier navigation, the Table of Contents below has links to all sections of this paper.
-## Table of Contents
-- [Introduction](#introduction)
-- [Table of Contents](#table-of-contents)
-- [Algorithm Analysis](#algorithm-analysis)
-    - [Proof of Correctness of the Huffman Coding Algorithm.](#proof-of-correctness-of-the-huffman-coding-algorithm)
-- [Empirical Analysis](#empirical-analysis)
-- [Application](#application)
-- [Implementation](#implementation)
-- [Summary](#summary)
-- [LLM Use Disclosure](#llm-use-disclosure)
-- [References](#references)
+## Quick start
 
-## Algorithm Analysis
+Requires `gcc` and `make`.
 
-The Huffman Coding Algorithm proceeds as follows. First, it performs character frequency analysis by calculating how many times each character appears in the input data. Then, the Huffman Tree is built. A leaf node is created for each character and added to a minimum priority queue, where characters with lower frequencies have higher priority. While there is more than one node in the queue, the two nodes with the highest priority (lowest frequency) are removed from the queue, and a new internal node is created with these two nodes as its children. The new node is then added back to the priority queue. The last remaining node becomes the root of the Huffman Tree.
-
-Once the Huffman Tree is built, Huffman Codes are generated by traversing the tree from the root to each leaf. A $0$ is assigned for each left branch traversed and a $1$ for each right branch. The code for each character is the sequence of $0$s and $1$s along the path from the root to that character's leaf node [3]. Each character is then replaced with its corresponding code. There is no fixed code length — more common characters are placed closer to the root, resulting in shorter codes. Overall, this yields significant compression savings, typically ranging from $20\%$ to $90\%$ [2]. Huffman Algorithm is a prefix-free coding approach, meaning that no code of one word is the prefix of another.
-
-The pseudocode for Huffman Coding below was adapted from the CLRS textbook [2] with inline comments added for clarity.
-
-In the code below, $C$ is a set of $n$ characters, and each character $c$ that is an element of set $C$, is an object with an attribute of $c.freq$, which gives its frequency in the dataset.
-
-The algorithm builds tree $T$, bottom up, using the optimal solution. It begins with a set of $|C|$ leaves, performs $|C|-1$ merging operations to create the final tree. It uses a minimum-priority queue $Q$ that orders objects by their $.freq$ attribute to merge the two least-frequent objects together. The result of these two objects merging is a new object whose frequency is now the sum of the frequencies of the two merged objects.   
-<a id="huffman-pseudocode"></a>   
-**Huffman($C$):**
-```
-n ← |C|          // n elements (characters) in set C
-Q ← C            // Queue (minimum priority heap) used to order elements when building the tree
-
-for i = 1 to n-1:  // for positions from 1 to n-1
-    allocate a new node z  // create a new node z
-    x ← Extract-Min(Q)     // extract node with minimum frequency, assign variable name 'x'
-    y ← Extract-Min(Q)      // extract node with the next minimum frequency, assign variable name 'y'.
-    z.left  ← x     // assign the first extracted node (lowest frequency) as the left child of node z.
-    z.right ← y     // assign the second extracted node (second lowest frequency) as the right child of node z.
-    z.freq  ← x.freq + y.freq   //the frequency of z is the sum of both frequencies of x and y; the two nodes are grouped together under  the parent z.
-    Insert(Q, z)    // puts the merged node back in, and the heap reorders itself.
-
-                    //Repeat until the very last node, which becomes the root of the tree
-
-return Extract-Min(Q)   // the root of the Huffman tree and the tree with it.
-```
-The time complexity of the Huffman Algorithm is $O(n \log n)$ [2]. Constructing the Huffman Tree using a minimum priority queue to merge nodes results in a time complexity of $O(n \log n)$, where $n$ is the number of unique characters in the input. Each of the $n-1$ merge operations requires an extract-the-miminum-node call, which runs in $O(\log n)$ on a binary min-heap. The minimum priority queue is structured as a binary tree, which accounts for the $O(\log n)$ time complexity.   
-Once the Huffman Tree is constructed, encoding a message requires traversing the tree to determine the code for each character. This process has a time complexity of $O(n)$, where $n$ is the number of characters in the input text.   
-Decoding a Huffman-encoded message has the time complexity of $O(n)$, where $n$ is the number of bits in the encoded message. The process involves traversing the Huffman Tree once for each bit, following the left or right branch based on whether the bit is a $0$ or a $1$, until a leaf node is reached and the character is decoded.   
-The auxiliary space required to build the Huffman Tree is $O(n)$, where $n$ is the number of unique characters in the input data. This space is allocated for storing the tree's nodes and the minimum-priority queue used in the building and merging processes. The auxiliary space for decoding is $O(n)$, as the Huffman tree must remain in memory throughout the decoding process. The decoded output requires $O(m)$ space, where $m$ is the input data length[5].   
-
-#### Proof of Correctness of the Huffman Coding Algorithm.
-
-
-The following proof of correctness has been based on examples presented in CLRS [2] and OpenDSA [14].    
-The Huffman coding algorithm works by assigning shorter binary codes to frequently occurring characters and longer codes to those that appear less often. The central question of the proof is whether the Huffman approach is truly optimal — and as will be shown, it is.   
-Huffman Coding is a greedy algorithm. It makes a greedy decision at each step to merge the two nodes (with subtrees attached to them, if any) with the least weight.    
-
-**Lemma**: For any Huffman tree containing at least two letters, the two letters with least frequency are stored in sibling nodes whose depth is at least as deep as any other leaf nodes in the tree. This means that the two letters with the least frequencies will always end up as siblings at the bottom (deepest level) of the tree.
-
-**Proof:**   
-Let us assume two characters with the least frequency and call them $x$ and $z$. They must be siblings, because the algorithm selects them in the first step of the construction process as the two nodes with the lowest frequency are picked first and merges together in the first step.    
-
-In order to prove that $x$ and $z$ are the deepest nodes, let us assume the opposite and prove it by contradiction.   
-
-Assume the opposite—$x$ and $z$ are not the deepest nodes in the tree. That means somewhere else in the tree, there exists a leaf node $y$ that is deeper than $x$ and $z$.   
-If $y$ is deeper than $x$ and $z$, then $y$'s parent (let us call it $U$) must have been chosen by the algorithm after the parent of $x$ and $z$ (call it $V$). For $U$ to be built after $V$, $U$'s children must have had smaller frequencies than $V$ at the time of selection — meaning $V$'s frequency must be greater than $y$'s frequency.   
-We know that $V$'s frequency is the sum of the frequencies of the two least frequent characters in the entire tree, $x$ and $z$. It is not possible for any other node to have a smaller frequency than this, because $x$ and $z$, were the least frequent to begin with.   
-This contradicts our assumption that $U$ was built after $V$, since $V$ already has the minimum possible frequency. Our assumption was wrong, $x$ and $z$ must in fact be among the deepest nodes in the tree.   
-
-The total encoding cost of a Huffman tree is defined as:
-
-$$\text{Total Encoding Cost} = \sum_{i=1}^{n} f_i \times d_i$$   
-where $f_i$ is the frequency of character $i$ and $d_i$ is its depth in the tree.   
-
-In finding the optimal tree structure, it is our understanding that the total encoding cost will be minimized.
-
-
-**Theorem:** The Huffman algorithm always produces a tree that minimizes the total encoding cost for any given set of character frequencies.    
-
-
-**Proof:** The proof is by induction on $n$, the number of characters.
-
-**Base Case $(n = 2)$:** With only two characters, there are only two possible tree shapes, each with identical total encoding costs for the two character frequencies, so the Huffman tree trivially achieves the minimum.   
-
-**Inductive Hypothesis:** Assume that for any set of $n-1$ characters, the Huffman algorithm produces a tree that minimizes the total encoding cost with respect to their frequencies.
-
-**Inductive Step:** Given a Huffman tree $T$ built by the Huffman algorithm with $n$ leaves, and $n>=2$, assume that $f_1 <= f_2 <= …<= f_n$ where $f_1$ to $f_n$ are the frequencies of the characters.
-Let $V$ be the parent of the characters with frequencies $f_1$ and $f_2$.
-From the lemma above, we know that the characters with frequencies $f_1$ and $f_2$ are as deep as any other leaf nodes in tree $T$. If any other leaf nodes in the tree were deeper, we could reduce the total encoding cost by swapping them with $f_1$ or $f_2$, but the lemma tells us no such deeper nodes exist.   
-Let $T^1$ be the tree identical to $T$ except that node $V$ is replaced with a leaf node $V^1$ the weight of which is $f_1 + f_2$. By the induction hypothesis, $T^1$ minimizes the total encoding cost for its $n-1$ characters. Returning the children to $V^1$ recovers $T$, which must also minimize the total encoding cost for all character frequencies.   
-Therefore, by mathematical induction, the Huffman algorithm always produces a tree that minimizes the total encoding cost for any given set of characters.
-
-## Empirical Analysis
-
-At the beginning of the project, I spent most of my time focusing on the structure of the Huffman Algorithm, figuring out how it works, how to implement a priority queue, how to encode and decode text correctly, and what I missed completely was that the output was supposed to not just be written in 0’s and 1’s, but in actual binary code and saved in a .bin file, if compression was to take place. Once I got my first data, I realized that something was terribly wrong with the compression ratio. The text was consistently not only not getting smaller but was multiplying by 4 in size! I triple-checked the calculations and even went back to basic math to make sure I understood the concept of ratio correctly. Turns out, the mistake was that I was comparing an actual text file with a text file containing 0’s and 1’s in the order of a Huffman-encoded version of the original file. The top of the file had a code table key, and then the rest of the code. This had the opposite effect of compression, since each text symbol was now represented by several text symbols, in addition to the key table overhead. Overall, this made the text generally four times bigger, rather than smaller. As this was close to the end of the project, I decided to leave this transgression as an illustration of encoding output and simply add writing in binary, as it would be an interesting point of comparison. If writing binary files failed, I would at least have the output code and the decoding functions. I did enlist Claude to help make .bin writing work.   
-The table below contains a summary of data, processed by the Huffman Coding Algorithm program. It was collected by processing a batch of files (21 in total) of different sizes, containing Lorem Impsum texts, which were generated by an online lorem ipsum text generator[1]. The naming convention for files reflects the size of the text it contains in bytes. Lorem impsum generator is able to generate specific sizes upon request up until 100,000 bytes. Files that contain bigger texts were generated by adding texts from smaller files (150,000 bytes = 100,000 bytes + 50,000 bytes; 300,000 bytes = 100,000 bytes * 3, etc.). Second column, "Input file size (bytes)" contains file sizes as checked by a `getFileSize()` function in `performance.c` file. The same function returns the sizes in "Encoded text file size (bytes)" column, which are the files that contain the human-readable, text version of the Huffman code, as well as the binary, encoded file sizes in column "Encoded binary file size (bytes)" (also calculated by the `getFileSize()` function in `performance.c`). Column "Text-to-text compression ratio" illustrates the ratio of "compression" from the text file to the text encoded file. "Text-to-binary compression ratio" shows actual compression (with one exception) that takes place when a text file is encoded and written as binary in a .bin file. Both compression ratios were calculated by `calculateCompressionMetrics()` in `performance.c`.       
-
-![SummaryTable](003perform100to500k-1.png)
-Fig. 01. Summary table presenting data processed using the Huffman Coding Algorithm program.   
-
-The last four columns contain timing data (in milliseconds) on how long it takes to encode and decode a file. "Text file encoding time (ms)" and "Text file decoding time (ms)" illustrate how long it takes for the algorithm to run and to write out text to text file. "Binary file encoding time (ms)" and "Binary file decoding time (ms)" columns contain data on how long it takes to encode a file and write it to binary, and then to read a binary and decode the file back to text. The calcultions were performed by functions `measureEncodeTime()` and `measureEncodeTime()` in `performance.c`.
-
-![alt text](report_graphics/02.compchart_txtvsbin_filesize.png)   
-Fig. 02. Comparison chart of the sizes of Huffman encoded files: saved as a string of $1$'s and 
-$0$'s in a .txt file (blue), saved as a binary encoded file (orange), and the 
-original .txt file before encoding (red) for reference.   
-
-
-![alt text](report_graphics/03.compression_ratio_txtvsbin_compchart.png)   
-Fig. 03. Comparison chart of the compression ratios of Huffman encoded files.    
-
-The chart illustrates that text-to-text encoding does not produce a true compression ratio, but rather a multiplication ratio, as the output is approximately $4.5$ times larger than the input file (exact values for each point are provided in Table Fig. 01).
-
-Also worth noting is the high initial number for the compression ratio for both encodings, which indicates that the compression is poor (even expansion, if it is higher than $1$). This is very likely the result of encoding overhead. In the context of Huffman coding, the term “encoding overhead” refers to the additional data that must be stored alongside the compressed content to make decoding possible. It includes the tree structure, the code key table, and other file metadata. This overhead has a disproportionately large effect on smaller files but becomes negligible as file size increases. For the text-to-binary encoding, the compression ratio begins at $1.3$, then falls to $0.72$, $0.64$, $0.58$, and eventually stabilizes at $0.54$. This trend occurs because the encoding overhead significantly inflates small files (such as the $100$ byte example), but once the file size reaches $5000$ bytes, its effect becomes negligible.   
-For the text-to-text encoding, what should be a compression ratio is instead a multiplication ratio. Interestingly, this ratio mirrors the pattern of the binary compression ratio very closely (as illustrated in the graph below). The initial number is $6.74$, then it falls to $4.87$, then $4.61$, $4.45$, and eventually stabilizes at around $4.29−4.3$.   
-The chart below focuses on smaller file sizes, using an independent run of a smaller portion of the same dataset rather than a subset of the larger sample above.
-
-![alt text](report_graphics/04.compression_ratio_txtvsbin_compchart_smalldata.png)    
-Fig. 04. Comparison chart of the compression ratios of Huffman encoded files using smaller file sizes to illustrate the effect of encoding overhead.    
-
-
-In order to compare the speed of encoding and decoding data, I created $3$ different batches of data. First, I ran all the files from $100$ 
-bytes to $500,000$ bytes. Then, noticing inconsistencies and "jumps" in the data at the lower end, I created a batch of what I called 
-"small data" — files from $100$ bytes to $20,000$ bytes.  This way, the inconsistencies can be more closely examined. Also, knowing that overall performance generally evens out as data grows, I created a third batch of "large data", which includes files from $10,000$ to $500,000$ bytes. This cuts out the "noise" of smaller files that tend to be most affected by factors like coding overhead. Below, I will conduct an analysis of my findings.
-
-![alt text](report_graphics/EncodingDecodingAllData_with_equations.png)   
-Fig. 05. Encoding and Decoding Data. Speed comparison with trendline and equations. All data.
-
-The table above summarizes all data collected for encoding and decoding times for both text-to-text and text-to-binary-to-text. Let us walk through each case and equation. In order to fit the best trendline, I used $R^2$ values instead of just estimating what looks best.   
-
-The trendline for text-to-binary file encoding can be described with the following equation $y = 0.0002x + 1.8333$, with a very good $R^2 = 0.9922$ obtained using standard Excel tools. The Big O notation is $O(n)$, which is expected for Huffman encoding.
-
-The trendline for binary-to-text decoding is $y = 0.0002x + 1.2672$ with $R^2 = 0.9963$, calculated using Excel. In Big O notation, it is $O(n)$, which is expected for the task.
-
-The text-to-text encoding trendline is $y = 0.0003x + 2.2967$ with a very good $R^2 = 0.9913$, calculated using standard Excel tools. The equation can be written in Big O notation as $O(n)$, just as expected for this task.
-
-The trendline for text-to-text decoding can be described with the equation $y = 0.0003x + 2.5449$ with $R^2 = 0.9939$, attained using standard Excel capabilities. The equation in Big O notation is $O(n)$, just as expected for the task.
-
-Overall, the data plots in this table were straightforward and predictable. Each encoding and decoding graph for both formats produced a straight trendline with very high $R^2$ values. All of the trendlines resulted in $O(n)$, which supports the Huffman Coding Algorithm expectations.
-
-To further examine the lower input data points, let us look at them on a smaller scale graph (below).
-
-![alt text](report_graphics/EncodingDecodingSmallData_with_equations.png)
-Fig. 06. Encoding and Decoding Data. Speed comparison with trendline and equations. Small data.   
-
-Unlike the "all data" graph, the small input data points are less predictable. They illustrate a few "jumps" along the $4000$ bytes input and along the $15,000$ bytes input. As of this time, I do not have an explanation for this deviation. My best guess is that an array needed to resize and double the space it takes up in memory. As a stretch goal, providing more samples within the same range and running the algorithm several times might provide a clearer picture. However, for the scope of this project, these deviations are not critical.
-
-Let us look at each trendline equation more closely. 
-The equation for text-to-text file encoding is $y = -3E-09x^2 + 0.0002x + 0.6551$ with best obtainable $R^2 = 0.9198$ using standard Excel capabilities. Its more conventional notation is $y = -0.000000003x^2 + 0.0002x + 0.6551$, and represented as Big O, it is $O(n^2)$. Though the equation is classified as quadratic, its practical growth rate remains modest because of how small the coefficient is.   
-
-The equation for text-to-text decoding is $y = -3E-09x^2 + 0.0002x + 0.3283$ with best attainable $R² = 0.9338$ using standard Excel tools. In more conventional notation, 
-$y = -0.000000003x^2 + 0.0002x + 0.3283$. It can also be represented in Big O notation as $O(n^2)$. The quadratic term drives the overall growth here, although the very small coefficient means it grows very slowly in practice.   
-
-The equation for text-to-binary encoding is $y = -3E-09x^2 + 0.0002x + 0.4067$, rewritten as $y = -0.000000003x^2 + 0.0002x + 0.4067$, with the best achievable $R^2 = 0.9712$ using standard Excel tools. Represented as Big O notation, this is $O(n^2)$ with quadratic term dominating growth, though the extremely small leading coefficient suppresses growth significantly.
-
-The equation for binary-to-text decoding is $y = 0.5767e^{0.00005767x}$, with $R^2 = 0.9394$, the best $R^2$ value obtainable on this data using standard Excel tools. Represented as Big O notation, this is $O(e^n)$. This means that $y$ grows exponentially with $x$, albeit at a very slow rate due to the small exponent.
-
-The conclusion from the smaller data analysis section is that smaller files are very sensitive to coding overhead, system "noise", and errors. There seems to be an event taking place at potentially predictable intervals that makes the data "jump". Its exploration is a stretch goal, as it is not critical for the scope of this project.   
-
-To complement the small data analysis, I looked at the data generated by processing files with input $10,000$ to $500,000$ bytes. The purpose of running these files as a separate batch was to see if taking away the smaller files would have any significant effect on the overall trendlines and Big O notations.
-
-![alt text](report_graphics/EncodingDecodingLargeData_with_equations.png)   
-Fig. 07. Encoding and Decoding Data. Speed comparison with trendline and equations. Focus on larger data.
-
-The graph in Fig. 07 above showcases the results of "large data" runs. 
-
-For the text-to-binary file encoding, the equation is $y = 4E-05x^{1.1355}$ with $R^2 = 0.9893$, calculated using standard Excel capabilities. To simplify, the equation can be rewritten as $y = 0.00004x^{1.1355}$, which in Big O notation is $O(n^{1.1355})$. This is very close to $O(n)$; the fractional exponent suggests slightly superlinear growth — faster than linear, but nowhere near quadratic.   
-
-For the binary-to-text file decoding, the equation is $y = 0.0002x - 2.8704$ with $R^2 = 0.9945$ obtained using standard Excel tools. The Big O notation in this case is a very clear $O(n)$. This could be because decoding involves traversing an already built tree.
-
-For the text-to-text encoding, the equation is $y = 5E-05x^{1.137}$ with $R^2 = 0.996$, calculated using standard Excel capabilities. The equation can be further simplified to $y=0.00005x^{1.137}$. Big O can be written as $O(n^{1.137})$, which is much closer to $O(n)$ than to $O(n^2)$. It contains the fractional exponent that indicates growth that is slightly faster than linear, but still very far from quadratic.
-
-For the text-to-text decoding, the equation is $y = 4E-05x^{1.1654}$ with $R^2 = 0.9733$ obtained using standard Excel tools. The equation can be rewritten as $y = 0.00004x^{1.1654}$. As Big O, it can be written as $O(n^{1.1654})$, which is a fractional exponent that indicates growth slightly faster than the linear $O(n)$.
-    
-Overall, the pattern of fractional exponents is very clear. My theory is that the fractional exponents are the result of using arrays to construct the priority queue when implementing the min-heap and building the Huffman Tree. It is consistent with the expected $O(n\ \log n)$ complexity of Huffman encoding. With large data, this overhead adds up and becomes visible.
-
-To conclude the empirical analysis, we observed the following patterns in data behavior. "Small data" has the most inconsistencies and vulnerabilities to overhead and system noise. Its observed growth rate is quadratic and even exponential in one case. This data sample requires further and more detailed study, which, given the time constraints of this project, is set as a stretch goal. The sample with "all data" gives straight $O(n)$ linear behavior across the board, confirmed by very high $R^2$ values. The "large data" has slightly fractional exponents in three out of four cases, which, without the distraction of the small files, strongly suggests $O(n\ \log n)$ behavior, demonstrating the algorithm's scalability.
-
-## Application
-
-Huffman coding is a lossless data compression algorithm that is widely used in data transmission, file compression, and multimedia standards. Its ability to reduce file sizes without any loss of information makes it particularly valuable in applications where data integrity is critical. It works by assigning variable-length codes to input characters based on their frequencies, using a greedy approach to ensure the most frequent characters receive the shortest codes. These codes are prefix-free, meaning no code is ever the prefix of another, which eliminates ambiguity during decoding and allows characters to be decoded instantaneously — as soon as the final bit of a codeword is read from the compressed stream [8].   
-The algorithm generates output that closely approximates the zeroth-order empirical entropy — the theoretical minimum size for encoding data based solely on character frequencies, without considering inter-character patterns — making it nearly optimal for data compression [4]. Huffman coding is perhaps the most well-known method for statistical compression. It has long served as the go-to example for teaching how compression algorithms work, and is a key concept in computer science education.   
-The Huffman coding algorithm is highly efficient for compressing text and images; it forms the backbone of compression formats like Joint Photographic Experts Group (JPEG) and portable network graphics (PNG), because of its optimal variable-length encoding based on a tree structure [9]. Before an image can be coded using the Huffman algorithm, it is transformed using the Discrete Cosine Transform (DCT) and quantized. DCT is a mathematical transformation that converts image data from the spatial domain (pixel values) into the frequency domain (how quickly pixel values change across the image). The resulting coefficients are prepared for entropy coding, which is where Huffman coding comes in. JPEG requires one or more sets of Huffman code tables, which must be specified by the application. These tables can be predefined or generated specifically for an image. The same tables are needed for both encoding and decoding. Each symbol is assigned a variable-length code (VLC) from the Huffman table. The length of the code depends on the frequency of the symbol: more frequent symbols get shorter codes. The decoder uses the same Huffman tables to reconstruct the original sequence of symbols, and thus the quantized DCT coefficients [10].
-Huffman coding is used in combination with the LZ77 algorithm in the DEFLATE compression algorithm, widely applied in formats and tools such as ZIP, gzip, and PNG [11].
-
-## Implementation
-
-To implement the Huffman Coding Algorithm, I used C with the following standard libraries:   
-- `<string.h>` — string manipulation (e.g. `strlen`, `strcpy`)
-- `<stdio.h>` — standard input/output (e.g. `printf`, `fopen`)
-- `<stdlib.h>` — memory management (e.g. `malloc`, `free`)
-- `<time.h>` — timing and performance measurement.
-
-I started by reading through the "Huffman Coding" section in the *Grokking Algorithms* textbook to get a basis for understanding the algorithm. In order to find an implementation, I researched on Codecademy [3], GeeksforGeeks [8], Harvard class materials on Huffman coding [7], and W3Schools [6] along with several other websites. Soon it became apparent that a lot of the information is often contradictory. I turned to CLRS [2] as the authoritative source and basis for implementation.   
-[Huffman pseudo code](#huffman-pseudocode) is illustrated above in the Algorithm Analysis section.
-
-The implementation has a straightforward Node struct and a MinHeap struct in `huffman.h`. In huffman.c, there are Node functions that create a node, determine if it is a leaf node, and free the tree. It is particularly important when working in C to carefully free all allocated memory when it is no longer in use.
-
-For instance, in order to free the tree, it is imperative to free each node's left and right children, and then the node itself, as illustrated below. If the parent node is freed first, then the connection to the children is lost and a memory leak ensues.
-```c
-void freeTree(Node *node) {
-    if (node == NULL) {
-        return;
-    }
-    freeTree(node->left);
-    freeTree(node->right);
-    free(node);
-}
+```bash
+git clone https://github.com/OksanaPooley/huffman-coding-c.git
+cd huffman-coding-c
+make
 ```
 
-To create a min heap, memory management must take place. If an allocation is not successful, there is a free(heap) call to make sure there is no partial memory use without a purpose.
-```c
-MinHeap *createMinHeap(int capacity) {
-    MinHeap *heap = (MinHeap*)malloc(sizeof(MinHeap));
-    if (heap == NULL) {
-        printf("Error: could not allocate memory for heap.\n");
-        return NULL;
-    }
-    heap->size = 0;
-    heap->capacity = capacity;
-    heap->array = (Node**)malloc(capacity *sizeof(Node *));
-    if (heap->array == NULL) {
-        printf("Error: could not allocate memory for heap array.\n");
-        free(heap); // to avoid memory leak, the heap needs to be freed
-        return NULL;
-    }
-    return heap;
-}
+Compress and decompress a file:
+
+```bash
+./huffman.out encodebinary data/data_samples/21input500000bytes.txt out.bin
+./huffman.out decodebinary out.bin restored.txt
 ```
 
-There are heap functions that remained local to the huffman.c that are important for the implementation of the min heap. They are `heapifyDown` and `heapifyUp`. Their purpose is to restore order in a heap after a Node has been inserted.
+Encode a string and see the bit sequence:
 
-```c
-void heapifyDown(MinHeap *heap, int index) {
-    int smallest = index;
-    int left = 2 * index + 1;
-    int right = 2 * index + 2;
-
-    if (left < heap->size && heap->array[left]->freq < heap->array[smallest]->freq) {
-        smallest = left;
-    }
-    if (right < heap->size && heap->array[right]->freq < heap->array[smallest]->freq) {
-        smallest = right;
-    }
-    if (smallest != index) {
-        swapNodes(&heap->array[smallest], &heap->array[index]);
-        heapifyDown(heap, smallest);
-    }
-}
+```bash
+$ ./huffman.out encodestring "abracadabra"
+Encoded: 01011001110011110101100
 ```
 
-```c
-void heapifyUp(MinHeap *heap, int index) {
-    int parent = (index -1) / 2;
-    if (index > 0 && heap->array[index]->freq < heap->array[parent]->freq) {
-        swapNodes(&heap->array[index], &heap->array[parent]);
-        heapifyUp(heap, parent);
-    }
-}
+## Usage
+
+| Command | Description |
+|---|---|
+| `./huffman.out encodebinary <input> <output.bin>` | Compress a file to the binary format |
+| `./huffman.out decodebinary <input.bin> <output>` | Decompress a binary file |
+| `./huffman.out encode <input> <output.txt>` | Encode to a readable text file of `0`s and `1`s |
+| `./huffman.out decode <input.txt> <output>` | Decode a readable text-encoded file |
+| `./huffman.out encodestring "<text>"` | Print the Huffman bit string for a short string |
+| `./huffman.out performance <config> <results.csv>` | Benchmark a batch of files and write results to CSV |
+
+For the `performance` command, each line of the config file lists five paths: the input file, then the text-encoded, text-decoded, binary-encoded, and binary-decoded output files. See `data/003configFile100to500k.txt` for an example.
+
+## How it works
+
+1. **Count frequencies.** Read the input once and tally how often each of the 256 possible byte values appears.
+2. **Build the tree.** Insert a leaf node for each byte that appears into a min-heap. Repeatedly remove the two lowest-frequency nodes, join them under a new parent whose frequency is their sum, and insert the parent back. The last node left is the root.
+3. **Generate codes.** Walk the tree from the root, appending `0` for each left branch and `1` for each right branch. Frequent bytes end up near the root and get short codes. Because every byte sits at a leaf, no code is a prefix of another, so decoding is never ambiguous.
+4. **Encode.** Read the input a second time and replace each byte with its code.
+5. **Decode.** Rebuild the tree from the stored code table, then read the bits one at a time, stepping left or right until reaching a leaf, which gives the next byte.
+### Binary file format
+
+```
+┌──────────────────────── code table (one entry per unique byte) ───────────────────────┐
+│ [1 byte: symbol] [1 byte: code length in bits] [code bits, packed and zero-padded]   │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+[1 byte: 255] [1 byte: 0]          ← end-of-table marker (a real code is never length 0)
+[1 byte: valid bits in last byte]  ← lets the decoder ignore padding at the end
+[packed encoded data ...]
 ```
 
-They are called by other heap management functions, such as `insertNodeMinHeap()`, `extractMinNode()`, and `buildMinHeap(MinHeap *heap)`.
+## Results
 
-Before a Huffman tree can be built, character frequencies must be calculated. The calculations must be retained somewhere, so the function `calculateFrequencies()` not only counts how many times each character appears, it also creates a node for each character and inserts it into an existing min heap created earlier.
+Benchmarked on 21 Lorem Ipsum text files from 100 bytes to 500 KB. Compression ratio is encoded size ÷ original size, so lower is better.
 
-```c
-void calculateFrequencies(char *text, MinHeap *heap) {
-    int count[256] = {0}; // initialize all 256 elements to 0
+| Input size | Binary encoded | Compression ratio | Encode time | Decode time |
+|---:|---:|---:|---:|---:|
+| 102 B | 133 B | 1.30 | 0.69 ms | 0.68 ms |
+| 1,001 B | 642 B | 0.64 | 0.89 ms | 1.33 ms |
+| 10,034 B | 5,502 B | 0.55 | 3.14 ms | 2.49 ms |
+| 100,676 B | 54,193 B | 0.54 | 22.2 ms | 15.8 ms |
+| 503,380 B | 270,362 B | 0.54 | 105.1 ms | 81.5 ms |
 
-    for (int i = 0; text[i]; i++) { // count frequency of each char using ASCII as index
-        count[(unsigned char)text[i]]++;
-    }
-    for (int i = 0; i < 256; i++) { // build a leaf node for each unique character, insert into heap
-        if (count[i] > 0) {
-            insertNodeMinHeap(heap, createNode((char)i, count[i]));
-        }
-    }
-}
+![Compression ratio: text vs. binary encoding](report_graphics/03.compression_ratio_txtvsbin_compchart.png)
+
+Some takeaways:
+
+- **The ratio settles at 0.54 once files reach about 5 KB.** Below that, the stored code table is a large share of the output, and the 100-byte file actually grows (ratio 1.30).
+- **Encode and decode times grow roughly linearly with file size**, as expected for the algorithm.
+- **The readable text format makes files about 4.3× larger**, because each bit is stored as a full `'0'` or `'1'` character. It is useful for seeing the codes, but real compression requires packing bits into bytes.
+
+![Encoding and decoding time vs. file size](report_graphics/EncodingDecodingAllData.png)
+
+The [research paper](PAPER.md) covers the full dataset, trendline fitting, and analysis of small vs. large inputs.
+
+## Running the tests
+
+```bash
+make tests              # Huffman core: heap, tree, code generation, encode/decode
+make testfileprocessor  # File encode/decode round trips (text and binary)
+make testperformance    # Benchmark harness and CSV output
 ```
 
-The Huffman Tree is built closely following the [pseudocode](#huffman-pseudocode) above.
-```c
-Node *buildHuffmanTree(MinHeap *heap) {
-    while (heap->size > 1) {
-        Node *x = extractMinNode(heap); // x <- Extract-Min(Q)
-        Node *y = extractMinNode(heap); // y <- Extract-Min(Q)
-        Node *z = createNode('\0', x->freq + y->freq); // new internal node z, freq of x + freq of y
-        z->left = x; // assign x as left node
-        z->right = y; // assign y as right node
-        insertNodeMinHeap(heap, z); // insert z into Queue
-    }
-    return extractMinNode(heap); //return the root of the Huffman Tree
-}
+## Project structure
+
 ```
-The `generateCodes()` function then recursively traverses the Huffman Tree and generates binary codes for each character. It assigns $0$ for each left branch step and $1$ for each right branch step. If the node is a leaf, then the collected $1$s and $0$s are saved as a string in a 2D codes array indexed by ASCII value. The part that saves the  generated code is as follows:
-```c
-    if (isLeaf(root)) {
-        for (int i = 0; i < top; i++) {
-            codes[(unsigned char)root->charValue][i] = arr[i] + '0';
-        }
-        codes[(unsigned char)root->charValue][top] = '\0'; 
-    }
-```    
-It converts the accumulated integer values of $0$ and $1$ into their character equivalents and stores them as a null-terminated string at the character's ASCII index in the codes array. This is where I may have missed my first opportunity to realize that the result must be in binary, and not a string of characters. At the time, however, I was focused on seeing the output of the encode function and making sure that it is producing encoded text correctly. The reason I switched to representing original characters as their ASCII indices was because the program was not working properly and I was getting empty output.
-
-Next, once all the steps are in order, the encode function was put together. It is a multistep function  that calls on other, smaller functions.
-```c
-char *encodeString(char *text) {
-    // Build min heap and calculate frequencies:
-    MinHeap *heap = createMinHeap(256);
-    calculateFrequencies(text, heap);
-
-    // Build the Huffman tree:
-    Node *root = buildHuffmanTree(heap);
-
-    // Generate the code table:
-    char codes[256][MAX_TREE_HEIGHT];
-    int arr[MAX_TREE_HEIGHT];
-    generateCodes(root, codes, arr, 0);
-
-    // Calculate encoded string length:
-    int encodedLength = 0;
-    for (int i = 0; text[i] != '\0'; i++) {
-        encodedLength += strlen(codes[(unsigned char) text[i]]);
-    }
-
-    // Allocate memory for encoded string.
-    char *encoded = (char*)malloc(encodedLength + 1);
-    if (encoded == NULL) {
-        printf("Error: could not allocate memory for encoded string.\n");
-        freeTree(root);
-        free(heap->array);
-        free(heap);
-        return NULL;
-    }
-
-    // Build the encoded string
-    encoded[0] = '\0';
-    for (int i = 0; text[i] != '\0'; i++) {
-        strcat(encoded, codes[(unsigned char)text[i]]);
-    }
-
-    //Free the tree and the heap
-    freeTree(root);
-    free(heap->array);
-
-    return encoded;
-}
-```
-My first instinct was to break it up into smaller functions, but I had trouble making it all work together. The `encodeString()` function has a similar effect to `main()` — it pulls all the relevant and previously defined functions together to facilitate a multi-step, complicated process. Additionally, the memory management process is clearer to implement when all the steps are bound together.
-
-The `decodeString()` function traverses the Huffman Tree, following left for $0$ and right for $1$ for each bit in the encoded string. When a leaf node is reached, the character stored there is written to the result, and the traversal resets back to the root to begin decoding the next character. This continues until all bits in the encoded string have been processed, at which point the result is null-character-terminated and returned.
-
-In order to write to files and read from files, I created a `fileprocessor.c` file. It contains four functions: `encodeFile()`, `decodeFile()`, `encodeBinary()`, and `decodeBinary()`. The latter two were added later, after I had collected my first data runs and realized that there is something drastically wrong with my compression ratio. Instead of compressing, the files were quadrupling in size. Instead of replacing `encodeFile()` and `decodeFile()` with `encodeBinary()` and `decodeBinary()`, I made the decision to add the binary encoding and decoding as additional functions — the first reason being fear of not finishing the project on time and having nothing to show, and the second being curiosity. I wanted to see what the encoded files would look like in text, and how the text code table would be implemented.
-
-The `encodeFile()` function was the first to be implemented. The function became quite long, so I attempted to divide it into smaller, more manageable tasks, which appeared logical at first. However, integrating 
-the individual components proved unsuccessful. Consequently, just as with `encodeString()` above, I reverted to using a larger function that consolidates all the smaller steps of the rather complicated encoding process.   
-Another feature that adds to the complexity of the encoding functions is that they do not load the file into the program—my intention was to make the program scalable to very large input data passed in using files. Instead, they use a two-pass approach, designed to keep the program scalable to very large input files. The function first "walks" through the file to calculate character frequencies, then "walks" through it again to encode the characters and write the resulting output to a file. The first "walk" using `fgetc()`:
-```c
- // First pass through file: calculate character frequencies.
-    int count[256] = {0}; //array of 256 int int to 0, each slot==one possible ASCII char
-    int c;
-    while ((c = fgetc(input)) != EOF) {
-        count[(unsigned char)c]++; // increments for each char separately
-    }
-```
-The second walk, using `fgetc()` and `fprintf()`:
-```c
-    //Encode text and write output to file.
-    rewind(input);
-    while ((c = fgetc(input)) != EOF) {
-        fprintf(output, "%s", codes[(unsigned char)c]);
-    }
+src/
+  huffman.c / .h         Node and min-heap structures, tree building, code generation
+  fileprocessor.c / .h   File encoding/decoding in text and binary formats
+  performance.c / .h     Batch benchmarking and CSV export
+  main.c                 Command-line entry point
+tests/                   Unit tests and test fixtures
+data/data_samples/       Input files used for benchmarking
+report_graphics/         Charts used in the README and paper
+PAPER.md                 Full research paper
 ```
 
-The `decodeFile()` function decodes a file that has been written in Huffman code to a .txt file. It reads the code table from the top of the file, reconstructs the Huffman Tree, and then decodes the text back to its original form. It follows a similar approach to `decodeString()`, but additionally handles rebuilding the tree from the code table and writing the decoded output to a file. The part where most care is needed is rebuilding the tree that originally produced the code.
-```c
-    //Rebuild Huffman Tree from the code table.
-    Node *root = createNode('\0', 0);
-    for (int i = 0; i < 256; i++) {
-        if (codes[i][0] != '\0') {
-            Node *curr = root;
-            for (int j = 0; codes[i][j] != '\0'; j++) {
-                if (codes[i][j] == '0') {
-                    if (curr->left == NULL) {
-                        curr->left = createNode('\0', 0);
-                    }
-                    curr = curr->left;
-                } else {
-                    if (curr->right == NULL) {
-                        curr->right = createNode('\0', 0);
-                    }
-                    curr = curr->right;
-                }
-            }
-            curr->charValue = (char)i; // assign character to leaf node
-        }
-    }
-```
+## Research paper
 
-The hardest part of the entire assignment for me was implementing and integrating writing to binary files and reading from them. With help from Claude and pythontutor.org/C, I was able to work out the following bit packing and bit writing in `encodeFileBinary()`:
-```c
-    // Write code table in binary
-    for (int i = 0; i < 256; i++) {
-        if (count[i] > 0) {
-            unsigned char charByte = (unsigned char)i;
-            unsigned char codeLen = (unsigned char)strlen(codes[i]);
-            fwrite(&charByte, 1, 1, output);  // write character
-            fwrite(&codeLen, 1, 1, output);   // write code length
+This project began as a research paper for an algorithms course (Spring 2026). The [paper](PAPER.md) includes:
 
-            // Pack code bits into bytes and write
-            unsigned char byte = 0;
-            int bitCount = 0;
-            for (int j = 0; codes[i][j] != '\0'; j++) {
-                byte = (byte << 1) | (codes[i][j] - '0');
-                bitCount++;
-                if (bitCount == 8) {
-                    fwrite(&byte, 1, 1, output);
-                    byte = 0;
-                    bitCount = 0;
-                }
-            }
-            // Write last partial byte of code if needed
-            if (bitCount > 0) {
-                byte = byte << (8 - bitCount);
-                fwrite(&byte, 1, 1, output);
-            }
-        }
-    }
-```
-The same is true for `decodeFileBinary()`. The function reads the binary code table, reconstructs the Huffman tree, reads the valid bit count, unpacks binary bytes, and decodes the file by walking the tree. For the sake of time and getting a complete assignment in, I turned to Claude and pythontutor.org/C for help. A particularly complicated part was understanding how to pack and unpack bits, and ensuring that only the valid bits are read in the last byte.
+- The history of Huffman coding and its use in JPEG, PNG, and DEFLATE (ZIP/gzip)
+- Time and space complexity analysis
+- A proof by induction that Huffman coding produces an optimal prefix code
+- An empirical analysis of compression ratios and run times across three data batches
+- A walkthrough of the implementation
 
-```c
-// Read packed code bits and unpack into code string
-        int bitsRead = 0;
-        int codeIndex = 0;
-        int bytesNeeded = (codeLen + 7) / 8;
-        for (int b = 0; b < bytesNeeded; b++) {
-            unsigned char codeByte;
-            fread(&codeByte, 1, 1, input);
-            for (int i = 7; i >= 0 && bitsRead < codeLen; i--) {
-                int bit = (codeByte >> i) & 1;
-                if (bit == 1) {
-                    codes[charByte][codeIndex++] = '1';
-                } else {
-                    codes[charByte][codeIndex++] = '0';
-                }
-                bitsRead++;
-            }
-        }
-        codes[charByte][codeIndex] = '\0';
-```
-And reading the "note" left by `fwrite(&byte, 1, 1, output)` in the `encodeFileBinary`:
+## Author
 
-```c
-    // Read valid bits in last byte
-    unsigned char validBitsInLastByte;
-    fread(&validBitsInLastByte, 1, 1, input);
-```
-In order to measure algorithm performance, I created 'performance.c`with functions that would: 
-- `getFileSize()`get file size using `fseek()`.
-- `measureEncodeTime()` using `clock_t` to measure the time it takes to encode a file, convert result to milliseconds.
-- `measureDecodeTime()` using `clock_t` to measure the time it takes to encode a file, convert result to milliseconds.
-- `runPerformance()`
-- `calculateCompressionMetrics()` calculate compression metrics using file sizes. It also takes in pointers to output parameters, which allows the results to be stored directly in the calling function's variables.
-```c
-/**
- * Calculates compression metrics from file sizes.
- * Results stored in provided output parameters (passed in
- * as pointers, function writes results into them).
- * @param inputSize Size of the input file in bytes.
- * @param encodedTextSize Size of the encoded file in bytes.
- * @param encodedBinarySize Size of the binary-encoded file in bytes.
- * @param textEncodedRatio Output: ratio of text-encoded size to input size.
- * @param binaryEncodedRatio Output: ratio of binary-encoded size to input size.
- */
-void calculateCompressionMetrics(long inputSize, long encodedTextSize, long encodedBinarySize
-    , double *textEncodedRatio, double *binaryEncodedRatio) {
-        *textEncodedRatio = (double)encodedTextSize / inputSize;
-        *binaryEncodedRatio = (double)encodedBinarySize / inputSize;
-    }
-```
-- `writeCSVRow()` writes all the results into a CSV string for output to a .csv file.   
-- `measurePerformance()` consolidates all the measurement functions in one place for easy calling.   
-- `runPerformance()` is a function that is the driver of this section of the program, called from `main.c`. It takes in a .txt file with a set of filenames to process that are arranged in the following order: `inputFile encodedTextFile decodedTextFile encodedBinaryFile decodedBinaryFile`. It also takes a .csv file as the second argument, and writes the results of processing to it, arranging the columns as follows: `filename,input_size_bytes,encoded_text_size_bytes,encoded_binary_size_bytes,text_compression_ratio,binary_compression_ratio,text_encode_time_ms,text_decode_time_ms,binary_encode_time_ms,binary_decode_time_ms`.   
-
-Passing in batches of files, I tried to package them in a 2D array, where each row contained the five filenames needed to process one batch:
-```c
-   char *files[][5] = {
-    {"data/input100bytes.txt",   "data/encode100.txt",   "data/decode100.txt",   "data/encode100.bin",   "data/decode100bin.txt"},
-    {"data/input500bytes.txt",   "data/encode500.txt",   "data/decode500.txt",   "data/encode500.bin",   "data/decode500bin.txt"},
-    {"data/input1000bytes.txt",  "data/encode1000.txt",  "data/decode1000.txt",  "data/encode1000.bin",  "data/decode1000bin.txt"},
-    {"data/input2000bytes.txt",  "data/encode2000.txt",  "data/decode2000.txt",  "data/encode2000.bin",  "data/decode2000bin.txt"},
-    {"data/input3000bytes.txt",  "data/encode3000.txt",  "data/decode3000.txt",  "data/encode3000.bin",  "data/decode3000bin.txt"},
-    {"data/input4000bytes.txt",  "data/encode4000.txt",  "data/decode4000.txt",  "data/encode4000.bin",  "data/decode4000bin.txt"},
-    {"data/input5000bytes.txt",  "data/encode5000.txt",  "data/decode5000.txt",  "data/encode5000.bin",  "data/decode5000bin.txt"},
-    {"data/input7500bytes.txt",  "data/encode7500.txt",  "data/decode7500.txt",  "data/encode7500.bin",  "data/decode7500bin.txt"},
-    {"data/input10000bytes.txt", "data/encode10000.txt", "data/decode10000.txt", "data/encode10000.bin", "data/decode10000bin.txt"},
-    {"data/input15000bytes.txt", "data/encode15000.txt", "data/decode15000.txt", "data/encode15000.bin", "data/decode15000bin.txt"},
-    {"data/input20000bytes.txt", "data/encode20000.txt", "data/decode20000.txt", "data/encode20000.bin", "data/decode20000bin.txt"},
-    {"data/input30000bytes.txt", "data/encode30000.txt", "data/decode30000.txt", "data/encode30000.bin", "data/decode30000bin.txt"},
-    {"data/input40000bytes.txt", "data/encode40000.txt", "data/decode40000.txt", "data/encode40000.bin", "data/decode40000bin.txt"},
-    {"data/input50000bytes.txt", "data/encode50000.txt", "data/decode50000.txt", "data/encode50000.bin", "data/decode50000bin.txt"},
-};
-```
-This got ugly quickly. I made a mistake in the number of arguments, and files ended up being overwritten, corrupting my initial set of data input files that I had so carefully produced. I had to redo the samples using the Lorem Ipsum generator [1] again and come up with a new way to process files in batches. Saving file names to a .txt file made the most sense. It is relatively stable, can be checked and saved once correct, and avoids getting file names hardcoded into the program.
-
-`main.c` runs the program. There is a `Makefile` that helps compile everything. There are different options to compile and run. `make huffman` compiles the program. The tests are compiled separately, as they were put together as I went along and built the program. There is `make testHuffman` that tests the functionalities of `huffman.c`, `make testFileprocessor` compiles tests for `fileprocessor.c`, and `make testPerformance` compiles tests for `performance.c`.   
-Once everything is compiled, `main.c` takes the following command line arguments to run the program:   
-```c
- ./huffman.out encode input.txt output.txt
- ./huffman.out decode input.txt output.txt
- ./huffman.out encodestring "aaabbc"
- ./huffman.out encodebinary input.txt output.bin
- ./huffman.out decodebinary input.bin output.txt
- ./huffman.out performance data/batch1.txt data/performance.csv
-```
-In case the command line input is incorrect, a help usage message prints out with a reminder the same as the text above.
-
-## Summary
-Upon running the program and analyzing the data, I can conclude that Huffman coding algorithm produces compression when implemented properly. The best text-to-binary compression ratio obtained was $0.54$. Text-to-text enconding produces an effect of multiplication that averages around $4.3$. The encoding and decoding times were fastest for text-to-binary and binary-to-text operations. It is also clear that data varies based on the size of the files. The smaller batch was vulnerable to system noise and other inconsistencies. It showed a strong effect of coding overhead, even in the most efficient text-to-binary operation. The large data batch was very consistent in its trendline, showed a fractional exponent, which can be evidence of a $O(n\ \log n)$, just as was expected from the algorithm. The "all data" batch produced a solid $O(n)$ result.   
-The project was an extensive learning experience. It was a strong reminder to pay attention to the important details of the project and flip the logic switch on. After all, why would there be a need to encode something in binary string text when it only increases the number of characters? It is an embarassing error, but I will remember the lesson for a long time.   
-Furthermore, I learned a great deal about code implementation, functions that use pointer parameters to return output, processing batches of files, and how data compression works.
-
-## LLM Use Disclosure 
-- Grammarly - text proofreading and editing, rephrasing.
-- pythontutor.com/C - help with binary file reading and writing, checking grammar, debugging, explanations of constructs.
-- Claude AI - help with binary file reading and writing, help with unit test ideas and implementation (encoding, decoding, binary). Debugging assistance, error explanation, finding typos, batch file checking for consistency.
-
-## References
-
-[1] Lorem Ipsum. lipsum.com. Retrieved April 12, 2026 from https://www.lipsum.com/
-
-[2] Cormen, T. H., Leiserson, C. E., Rivest, R. L., and Stein, C. (2009).
- *Introduction to Algorithms, Third Edition* (3rd ed.). The MIT Press.
-
-[3] Huffman Coding. (2025). Codecademy. Retrieved April 6, 2026, from 
-https://www.codecademy.com/resources/docs/general/algorithm/huffman-coding
-
-[4]Szymon Grabowski and Dominik Köppl. 2023. Space-efficient Huffman codes revisited. 
-*Information Processing Letters* 179, 106274. https://doi.org/10.1016/j.ipl.2022.106274
-
-[5] Anisha Verma. 2025. What is Huffman Coding in DAA? Intellipaat. Retrieved April 16, 2026, from https://intellipaat.com/blog/huffman-coding/
-
-[6] W3Schools. 2026. Huffman Decoding - DSA Try It Editor. Retrieved April 6, 2026, from https://www.w3schools.com/dsa/trydsa.php?filename=demo_huffman_decoding
-
-[7] David G. Sullivan. 2024. *Binary Trees and Huffman Encoding*. Computer Science E-22, Harvard University. Retrieved April 8, 2026, from https://cscie22.sites.fas.harvard.edu/files/lectures/07_trees.pdf
-
-[8] GeeksforGeeks. 2026. *Huffman Coding Algorithm*. Retrieved April 6, 2026, from https://www.geeksforgeeks.org/dsa/huffman-coding-greedy-algo-3/
-
-[9] Z. Luo et al. 2024. *The Best and Most Efficient Video Compression Methods*. IntechOpen. Retrieved from 
-https://www.intechopen.com/chapters/1205214
-
-[10] Gregory K. Wallace. 1992. The JPEG Still Picture Compression Standard. *IEEE Transactions on Consumer Electronics* 38, 1 (February 1992). Retrieved from https://www.ijg.org/files/Wallace.JPEG.pdf
-
-[11] Guilford, J. D. and Nguyen, K. T. 2016. Fast Computation of Huffman Codes. Intel Developer Articles. Retrieved April 16, 2026, from https://www.intel.com/content/www/us/en/developer/articles/technical/fast-computation-of-huffman-codes.html
-
-[12] Moffat, A. (2019). Huffman Coding. *ACM Computing Surveys*, 52(4), Article 85, 35 pages. https://doi.org/10.1145/3342555
-
-[13] John Morris. 1998. Huffman Encoding & Decoding Animation. University of Pittsburgh. Retrieved April 12, 2026 from https://people.cs.pitt.edu/~kirk/cs1501/animations/Huffman.html
-
-[14] OpenDSA Project Contributors. 2026. Proof of Optimality for Huffman Coding. In CS3 Data Structures & Algorithms, Chapter 7. OpenDSA, Virginia Tech. Retrieved from https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/HuffProof.html
+**Oksana Pooley** · [GitHub](https://github.com/OksanaPooley)
